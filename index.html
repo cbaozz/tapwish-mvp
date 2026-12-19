@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#b9cde2">
-<title>蘑菇，生日快乐 · 蝴蝶与蛋糕仙境</title>
+<meta name="theme-color" content="#9ab8de">
+<title>蘑菇，生日快乐 · 蛋糕门后的圣诞仙境</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
     margin: 0; height: 100%; overflow: hidden;
-    background: #b9cde2;
+    background: #9ab8de;
     font-family: "Yuanti SC", "STYuanti-SC-Bold", "Hiragino Maru Gothic ProN", "YouYuan", "PingFang SC", sans-serif;
     user-select: none; -webkit-user-select: none; touch-action: manipulation;
   }
@@ -20,24 +20,24 @@
     position: fixed; inset: 0; z-index: 20;
     display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
     padding: 0 24px max(52px, env(safe-area-inset-bottom, 52px));
-    background: radial-gradient(circle at 50% 42%, rgba(244,248,253,0) 34%, rgba(30,48,72,0.36) 100%);
+    background: radial-gradient(circle at 50% 42%, rgba(244,248,253,0) 34%, rgba(22,38,68,0.4) 100%);
     cursor: pointer;
     transition: opacity 0.75s ease;
   }
   #gate[hidden] { opacity: 0; pointer-events: none; display: flex; }
   #gate .cta {
     padding: 13px 34px; border-radius: 999px;
-    border: 1.5px solid rgba(255, 246, 218, 0.88);
-    background: rgba(34, 54, 78, 0.58);
+    border: 1.5px solid rgba(255, 244, 210, 0.9);
+    background: rgba(24, 42, 74, 0.62);
     backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
     color: #fffbf0; font-size: 17px; font-weight: 700; letter-spacing: 0.2em; padding-left: calc(34px + 0.2em);
-    box-shadow: 0 10px 28px rgba(18, 32, 52, 0.34), inset 0 1px 0 rgba(255,255,255,0.28);
+    box-shadow: 0 10px 28px rgba(12, 24, 48, 0.38), inset 0 1px 0 rgba(255,255,255,0.28);
     animation: breathe 2.6s ease-in-out infinite;
   }
   #gate .hint {
     margin-top: 12px; font-size: 13px; letter-spacing: 0.14em;
-    color: rgba(255, 251, 240, 0.95);
-    text-shadow: 0 1px 6px rgba(18, 32, 52, 0.68);
+    color: rgba(255, 251, 240, 0.96);
+    text-shadow: 0 1px 6px rgba(14, 26, 50, 0.72);
   }
   @keyframes breathe {
     0%, 100% { transform: scale(1); }
@@ -48,12 +48,12 @@
     position: fixed; left: 50%; bottom: max(28px, env(safe-area-inset-bottom, 28px));
     transform: translateX(-50%); z-index: 15;
     padding: 10px 28px; border-radius: 999px;
-    border: 1.4px solid rgba(255, 246, 218, 0.8);
-    background: rgba(52, 42, 34, 0.56);
+    border: 1.4px solid rgba(255, 244, 210, 0.84);
+    background: rgba(24, 40, 72, 0.62);
     backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
     color: #fffbf0; font: inherit; font-size: 14px; font-weight: 700; letter-spacing: 0.18em; padding-left: calc(28px + 0.18em);
     cursor: pointer; transition: opacity 0.6s ease, transform 0.2s ease;
-    box-shadow: 0 8px 24px rgba(24, 18, 12, 0.3);
+    box-shadow: 0 8px 24px rgba(12, 22, 46, 0.36);
   }
   #replay:active { transform: translateX(-50%) scale(0.96); }
   #replay[hidden] { opacity: 0; pointer-events: none; display: block; }
@@ -61,11 +61,20 @@
   #load {
     position: fixed; inset: 0; z-index: 30;
     display: grid; place-items: center;
-    background: #b9cde2; color: #2b3f54;
+    background: #9ab8de; color: #1c3158;
     font-size: 15px; font-weight: 700; letter-spacing: 0.18em;
     transition: opacity 0.5s ease;
   }
   #load[hidden] { opacity: 0; pointer-events: none; display: grid; }
+  #light { position:fixed; inset:0; z-index:4; pointer-events:none; background:radial-gradient(#fffef1,#ffe0a0); opacity:0 }
+  .wish {
+    position:fixed; left:50%; transform:translateX(-50%); z-index:6; white-space:nowrap;
+    color:#982d38; background:linear-gradient(#fffdf3,#ffeecb); padding:.48em 1em;
+    font-size:min(6.3vw,3.2dvh,30px); font-weight:800; letter-spacing:.09em;
+    border:3px solid currentColor; border-radius:1.4em; outline:2px solid #edbd58;
+    box-shadow:0 5px 12px #15244244,inset 0 0 0 3px #fff9ea; top:max(5dvh,env(safe-area-inset-top));
+  }
+  #luck { top:auto; bottom:max(12dvh,80px); color:#17635a; font-size:min(5.6vw,2.8dvh,27px) }
 </style>
 <script type="importmap">
 {
@@ -77,12 +86,15 @@
 </script>
 </head>
 <body>
-<div id="load">冬日松林展开中…</div>
+<div id="load">冬日圣诞仙境展开中…</div>
 <div id="gate" hidden>
   <div class="cta">轻触开启</div>
-  <div class="hint">跟着发光蝴蝶，走进冬日森林</div>
+  <div class="hint">跟着发光蝴蝶，走进蛋糕门后的圣诞仙境</div>
 </div>
 <button id="replay" type="button" hidden>再看一遍</button>
-<script type="module" src="./scene.js"></script>
+<div id="light"></div>
+<div id="birthday" class="wish" hidden>✦ 蘑菇，生日快乐 ✦</div>
+<div id="luck" class="wish" hidden>✦ 一切顺遂 ✦</div>
+<script type="module" src="./scene.js?v=snow-express-3"></script>
 </body>
 </html>

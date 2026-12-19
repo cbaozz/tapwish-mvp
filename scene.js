@@ -7,10 +7,11 @@
 //   Act IV (38-55 s) Surprise birthday party — tabby kitten (party hat), spotted fawn (red bow), red fox (gift), white rabbit (star) pop up around the cake,
 //                    tender felt-piano Happy Birthday variation, cute rounded cards 「蘑菇，生日快乐」 & 「一切顺遂」
 // STOCK warm ivory cardstock #f5f2eb; 60 FPS phone-first shared templates & soft dynamic DOF eye-guiding
+import { village } from './village.js?v=3';
 import * as P2 from 'papercraft/lib/paperkit-2d.js';
 import { makeCard, prismFold, boxFold } from 'papercraft/lib/paperkit-3d.js';
 import { createLife } from 'papercraft/lib/paper-life.js';
-import { polarCameraPos, checkContinuity, smootherstep } from 'papercraft/lib/paper-motion.js';
+import { checkContinuity, smootherstep } from 'papercraft/lib/paper-motion.js';
 import { renderScoreOffline, FeltPianoPlayer } from 'papercraft/lib/paper-music.js';
 import { createHarness } from './harness.js';
 
@@ -38,9 +39,6 @@ const FILM = 55;
 const START_Z = 24;
 const ARCH_Z = -18;
 const CAKE_Z = -34;
-// Cute rounded Chinese font stack (Yuanti SC built into iOS/macOS, clean rounded fallback everywhere)
-const CUTE_FONT = '"Yuanti SC", "STYuanti-SC-Bold", "Hiragino Maru Gothic ProN", "YouYuan", "PingFang SC", sans-serif';
-
 const pathX = (z) => {
   const s = smootherstep(24, 10, z) * smootherstep(-38, -22, z);
   return s * (Math.sin((z - 14) * 0.13) * 2.2 + Math.sin((z - 14) * 0.22 + 0.9) * 0.95);
@@ -136,7 +134,7 @@ const H = createHarness({
   subject: [0, START_Z], focus: [0, 1.8, START_Z - 1.0],
   mood: 'winterForest', moods: MOODS,
   light: { key: '#e8f1ff', fill: '#aac9ee', leak: '#47658a', shadowExtent: 34 },
-  lens: { taps: isPhone ? 12 : 20, maxBlur: 11.5, focusBand: 0.32, ramp: 0.28, ao: 0.0, sharpen: 0.38 },
+  lens: { taps: isPhone ? 5 : 8, maxBlur: 1.8, focusBand: 0.32, ramp: 0.28, ao: 0.0, sharpen: 0.38 },
 });
 
 const rnd = P2.rng(1225);
@@ -170,8 +168,8 @@ H.printGround(({ g, ppu, X, Z, rnd: r, washes, torn, band, ribbon, drifts }) => 
     torn(p, 'rgba(176, 206, 198, 0.4)', 'rgba(245, 250, 255, 0.65)');
   }
   // Winding cream snowy footpath from forest start into the secret Cake World clearing
-  torn(band(pathX, (z) => 2.1 + Math.sin(z * 0.35) * 0.18, CAKE_Z + 4, START_Z + 8), C.path, 'rgba(255,252,245,0.92)');
-  ribbon(pathX, 0.85, P2.rgba(C.pathWarm, 0.56), CAKE_Z + 4, START_Z + 8, 0.15);
+  torn(band(pathX, (z) => 1.22 + Math.sin(z * 0.35) * 0.1, CAKE_Z + 4, START_Z + 8), C.path, 'rgba(255,252,245,0.92)');
+  ribbon(pathX, 0.56, P2.rgba(C.pathWarm, 0.56), CAKE_Z + 4, START_Z + 8, 0.15);
 
   // Warm golden candlelit secret clearing in the Cake World (z = -24 .. -48)
   const clearing = [];
@@ -441,9 +439,15 @@ const paintWinterPine = (col, shimmer = false) => (P) => {
     }
   }, C.snowPure, { lip: 0.65, shadow: 0.55 });
   if (shimmer) {
-    const orbs = [[-0.2, 0.28, C.berryHi], [0.18, 0.3, C.goldHi], [-0.14, 0.46, C.goldHi], [0.14, 0.62, C.berryHi], [0, 0.94, C.goldHi]];
-    P.layer((g) => { for (const [ox, oy, oc] of orbs) { g.fillStyle = oc; g.beginPath(); g.arc(ox * w, y0 + oy * h, w * 0.055, 0, Math.PI * 2); g.fill(); } }, C.goldHi, { lip: 0.4 });
-    P.glow((g) => { g.fillStyle = '#fff'; for (const [ox, oy] of orbs) { g.beginPath(); g.arc(ox * w, y0 + oy * h, w * 0.048, 0, Math.PI * 2); g.fill(); } });
+    const orbs = [];
+    for (let row = 0; row < 4; row++) {
+      for (let j = -2; j <= 2; j++) {
+        orbs.push([j * (.145 - row*.023), .18 + row*.17 + .01*j*j, j%2 ? C.berry : C.goldHi]);
+      }
+    }
+    orbs.push([-0.2, 0.28, C.berryHi], [0.18, 0.3, C.goldHi], [-0.14, 0.46, C.goldHi], [0.14, 0.62, C.berryHi], [0, 0.94, C.goldHi]);
+    P.layer((g) => { for (const [ox, oy, oc] of orbs) { g.fillStyle = oc; g.beginPath(); g.arc(ox * w, y0 + oy * h, w * 0.034, 0, Math.PI * 2); g.fill(); } }, C.goldHi, { lip: 0.4 });
+    P.glow((g) => { g.fillStyle = '#fff'; for (const [ox, oy] of orbs) { g.beginPath(); g.arc(ox * w, y0 + oy * h, w * 0.022, 0, Math.PI * 2); g.fill(); } });
   }
   P.innerShade(C.ink, { alpha: 0.28, blurPx: 5 });
 };
@@ -497,7 +501,8 @@ const fawnPiece = P2.drawnPiece((g) => {
   g.fillStyle = C.fawn; g.beginPath(); g.moveTo(0.32, 1.16); g.lineTo(0.56, 1.88); g.lineTo(0.84, 1.82); g.lineTo(0.64, 1.06); g.closePath(); g.fill(); ink(0.036); g.stroke();
   g.fillStyle = '#f6e7c9'; g.beginPath(); g.moveTo(0.58, 1.14); g.lineTo(0.76, 1.78); g.lineTo(0.84, 1.76); g.lineTo(0.66, 1.1); g.closePath(); g.fill();
   // Cute crimson birthday bow around the fawn's neck!
-  g.fillStyle = C.berryHi; D.ell(g, 0.65, 1.44, 0.18, 0.08); D.ell(g, 0.82, 1.46, 0.11, 0.09); D.ell(g, 0.56, 1.46, 0.11, 0.09);
+  g.fillStyle = '#e22038'; D.ell(g, 0.86, 1.46, 0.18, 0.15); D.ell(g, 0.5, 1.46, 0.18, 0.15);
+  D.rect(g, .58, 1.17, .1, .28); D.rect(g, .73, 1.19, .1, .26);
   g.fillStyle = C.goldHi; D.ell(g, 0.69, 1.45, 0.05, 0.05);
   g.fillStyle = C.fawn; D.ell(g, 0.8, 1.94, 0.34, 0.22); ink(0.038); g.beginPath(); g.ellipse(0.8, 1.94, 0.34, 0.22, 0, 0, Math.PI * 2); g.stroke();
   g.beginPath(); g.ellipse(0.55, 2.24, 0.1, 0.24, -0.35, 0, Math.PI * 2); g.fill(); ink(0.034); g.stroke();
@@ -547,7 +552,12 @@ const rabbitPiece = P2.drawnPiece((g) => {
   g.fillStyle = '#e58886'; D.ell(g, 0.45, 0.88, 0.038, 0.03);
   // Little golden star wand held beside it
   g.strokeStyle = C.goldDeep; g.lineWidth = 0.04; g.beginPath(); g.moveTo(0.45, 0.12); g.lineTo(0.56, 0.86); g.stroke();
-  g.fillStyle = C.goldHi; D.ell(g, 0.58, 0.94, 0.14, 0.14); ink(0.028); g.beginPath(); g.arc(0.58, 0.94, 0.14, 0, Math.PI * 2); g.stroke();
+  g.fillStyle = '#ffbf25'; g.beginPath();
+  for(let j=0;j<10;j++){
+    const a=j*Math.PI/5, r=j%2?.105:.23;
+    g.lineTo(.58+r*Math.sin(a),.94+r*Math.cos(a));
+  }
+  g.closePath(); g.fill(); ink(.025); g.stroke();
 }, { w: 1.65, h: 1.75, res: 72, name: 'rabbit-star' });
 
 const stumpPiece = P2.drawnPiece((g) => {
@@ -582,7 +592,7 @@ const paintSnowBush = (col) => (P) => {
 // Shared printed templates
 const PINE_PTS = tallPineOutline(8.6, 3.6);
 const PINE_MATS = [
-  H.printed(PINE_PTS, paintWinterPine(C.pineA, false), { res: 0.85, cross: true }),
+  H.printed(PINE_PTS, paintWinterPine(C.pineA, true), { res: 0.85, cross: true }),
   H.printed(PINE_PTS, paintWinterPine(C.pineB, true), { res: 0.85, cross: true }),
   H.printed(PINE_PTS, paintWinterPine(C.pineC, false), { res: 0.85, cross: true }),
 ];
@@ -638,7 +648,7 @@ const pedestalNode = prismFold(ngon(10, 4.15), {
   h: 1.55, roof: 'flat', center: true, paper: H.paper, seed: 11, print: { pxPerUnit: 40, effects: 1 },
   paints: { wall: paintPedestalWall, roof: paintPedestalTop },
 });
-cakePedestalAct.push(H.popup(null, null, { node: pedestalNode, height: 1.55, x: CLR_X, z: CAKE_Z, yaw: 0.15, level: true }));
+cakePedestalAct.push(H.popup(null, null, { node: pedestalNode, height: 1.55, x: CLR_X, z: CAKE_Z, yaw: 0, scale: 1.36, level: true }));
 
 // 6b) Central Velvety Pistachio-Green Cake Heart rising on top of the pedestal!
 const paintPistachioWall = (P) => {
@@ -660,11 +670,19 @@ const paintPistachioHeartTop = (P) => {
   // Braided cream wreath ring base highlight
   P.layer((g) => { g.strokeStyle = C.cream; g.lineWidth = r * 0.14; g.beginPath(); g.arc(cx, cy, r * 0.68, 0, Math.PI * 2); g.stroke(); }, C.cream, { lip: 0.45 });
 };
-const cakeHeartNode = prismFold(ngon(8, 2.55), {
-  h: 1.65, roof: 'flat', center: true, paper: H.paper, seed: 29, print: { pxPerUnit: 42, effects: 1 },
+// Matching cut-outs on the front and rear walls form a real passage.
+const doorHalf = 3.45 * Math.sin(Math.PI / 8);
+const doorway = [[-1.13,.03], [1.13,.03]];
+for (let j=0; j<=24; j++) {
+  const a = Math.PI*j/24;
+  doorway.push([1.13*Math.cos(a), 2.05 + 1.13*Math.sin(a)]);
+}
+const hole = doorway.map(([x,y])=>[x+doorHalf,y]);
+const cakeHeartNode = prismFold(ngon(8, 3.45), {
+  h: 3.6, holes: {0:[hole],4:[hole]}, roof: 'flat', center: true, paper: H.paper, seed: 29, print: { pxPerUnit: 42, effects: 1 },
   paints: { wall: paintPistachioWall, roof: paintPistachioHeartTop },
 });
-cakeHeartAct.push(H.popup(null, null, { node: cakeHeartNode, height: 1.65, x: 0, z: 0, parent: pedestalNode.userData.top, level: true }));
+cakeHeartAct.push(H.popup(null, null, { node: cakeHeartNode, height: 3.6, x: 0, z: 0, parent: pedestalNode.userData.top, level: true }));
 
 // 6c) 8 Lush Plump Velvety Pistachio-Green Flower Petals hinged around the cake — they BLOOM OUTWARD one by one!
 const greenPetalPts = (() => {
@@ -696,12 +714,13 @@ const greenPetalMat = H.printed(greenPetalPts, paintGreenPetal, { res: 0.95 });
 
 // Mount all 8 plump green petals radially around the pedestal top, each with its own blooming hinge pivot!
 for (let i = 0; i < 8; i++) {
-  const a = (i / 8) * Math.PI * 2;
+  const a = [0,.71,2.43,Math.PI,3.85,5.57,3.48,5.94][i];
   const holder = new H.THREE.Group();
-  holder.position.set(Math.cos(a) * 2.22, 0.04, Math.sin(a) * 2.22);
+  holder.position.set(Math.cos(a) * 3.25, 0.04, Math.sin(a) * 3.25);
   holder.rotation.y = -a + Math.PI / 2;
   const bloomPivot = new H.THREE.Group();
   const card = makeCard(greenPetalPts, { materials: greenPetalMat, paper: H.paper, thickness: 0.09, edgeWidth: 0.045, seed: 40 + i });
+  card.scale.set(1.02,1.57,1);
   bloomPivot.add(card);
   holder.add(bloomPivot);
   pedestalNode.userData.top.add(holder);
@@ -710,7 +729,7 @@ for (let i = 0; i < 8; i++) {
   petalPivots.push({ pivot: bloomPivot, idx: i });
 }
 
-// 6d) Exact Crown Ornaments from her cake photo: Braided Cream Wreath + 3 Ivory 5-Petal Flowers + 3 Gold Stars + Gold Beads + Colorful Festive Fan!
+// 6d) Exact Crown Ornaments from her cake photo: Braided Cream Wreath + 3 Ivory 5-Petal Flowers + 3 Gold Stars + Gold Beads!
 const crownParent = cakeHeartNode.userData.top;
 const flowerPts = P2.fromDrawing((g) => {
   for (let i = 0; i < 5; i++) {
@@ -748,51 +767,48 @@ const wreathMat = H.printed(wreathPts, (P) => {
   P.innerShade(C.ink, { alpha: 0.18, blurPx: 4 });
 }, { res: 0.85 });
 
-for (let i = 0; i < 8; i++) {
-  const a = (i / 8) * Math.PI * 2;
-  cakeCrownAct.push(H.popup(wreathPts, null, { materials: wreathMat, x: Math.cos(a) * 1.72, z: Math.sin(a) * 1.72, parent: crownParent, yaw: -a + Math.PI / 2 }));
+for (let i = 0; i < 14; i++) {
+  const a = (i / 14) * Math.PI * 2;
+  cakeCrownAct.push(H.popup(wreathPts, null, { materials: wreathMat, x: Math.cos(a) * 2.6, z: Math.sin(a) * 2.6, parent: crownParent, yaw: -a + Math.PI / 2 }));
 }
 // 3 Ivory 5-petal flowers & 3 Golden Stars alternating around the braided wreath (exact photo layout!)
 for (let i = 0; i < 3; i++) {
   const a = (i / 3) * Math.PI * 2 + 0.45;
-  cakeCrownAct.push(H.popup(flowerPts, null, { materials: flowerMat, x: Math.cos(a) * 1.65, z: Math.sin(a) * 1.65, parent: crownParent, scale: 0.9 }));
+  cakeCrownAct.push(H.popup(flowerPts, null, { materials: flowerMat, x: Math.cos(a) * 2.22, z: Math.sin(a) * 2.22, parent: crownParent, scale: 0.9 }));
   const sa = a + Math.PI / 3;
-  const sh = H.popup(starPts(0.58), null, { materials: starMat, x: Math.cos(sa) * 1.68, z: Math.sin(sa) * 1.68, parent: crownParent, scale: 0.92 });
+  const sh = H.popup(starPts(0.58), null, { materials: starMat, x: Math.cos(sa) * 2.28, z: Math.sin(sa) * 2.28, parent: crownParent, scale: 0.92 });
   H.glowing(sh.group);
   cakeCrownAct.push(sh);
 }
-// Colorful festive peacock paper fan behind the bloomed green flower cake for jewel-toned richness!
-const fanOutline = (() => {
-  const pts = [[-1.55, 0], [1.55, 0]];
-  for (let i = 0; i <= 18; i++) {
-    const a = (i / 18) * Math.PI, sc = 1 + 0.06 * Math.abs(Math.sin(a * 9));
-    pts.push([Math.cos(a) * 3.05 * sc, 0.3 + Math.sin(a) * 2.4 * sc]);
-  }
-  return pts;
-})();
-const fanH = H.popup(fanOutline, (P) => {
-  P.gradient(C.tealHi, C.tealDeep, 0.18); P.felt(0.36);
-  P.layer((g) => {
-    for (let i = 0; i < 9; i++) {
-      const a = 0.24 + (i / 8) * (Math.PI - 0.48), cx = Math.cos(a) * 2.05, cy = 0.3 + Math.sin(a) * 1.65;
-      g.save(); g.translate(cx, cy); g.rotate(a - Math.PI / 2);
-      g.fillStyle = i % 2 ? C.gold : C.berryHi;
-      g.beginPath(); g.ellipse(0, 0, 0.25, 0.45, 0, 0, Math.PI * 2); g.fill();
-      g.fillStyle = i % 2 ? '#fff4c8' : C.goldHi;
-      g.beginPath(); g.arc(0, 0.08, 0.12, 0, Math.PI * 2); g.fill();
-      g.restore();
-    }
-  }, C.gold, { lip: 0.5 });
-  P.glow((g) => {
-    g.fillStyle = '#fff';
-    for (let i = 0; i < 9; i++) {
-      const a = 0.24 + (i / 8) * (Math.PI - 0.48);
-      g.beginPath(); g.arc(Math.cos(a) * 2.05, 0.3 + Math.sin(a) * 1.65, 0.13, 0, Math.PI * 2); g.fill();
-    }
-  });
-}, { x: 0, z: -1.75, parent: crownParent, scale: 0.78, yaw: 0 });
-H.glowing(fanH.group);
-cakeCrownAct.push(fanH);
+// Gilded arch and cream steps face the path, centered on the lid.
+const T = H.THREE;
+const gild = new T.MeshBasicMaterial({color:'#ffd35b'});
+const icing = new T.MeshBasicMaterial({color:'#fff4bf'});
+const pearl = new T.SphereGeometry(.095,10,7);
+for (let j=0;j<28;j++) {
+  const bead = new T.Mesh(pearl,gild);
+  const a = j*Math.PI/14;
+  bead.position.set(2.97*Math.cos(a),.14,2.97*Math.sin(a));
+  crownParent.add(bead);
+}
+const archCurve = new T.CatmullRomCurve3(doorway.slice(1).concat([doorway[0]])
+  .map(([x,y])=>new T.Vector3(x,y,3.28)));
+for(const [radius,material,z] of [[.17,gild,0],[.09,icing,.145]]) {
+  const trim = new T.Mesh(new T.TubeGeometry(archCurve,64,radius,8),material);
+  trim.position.z=z; cakeHeartNode.add(trim);
+}
+const stairs = new T.Group();
+stairs.position.set(CLR_X,0,CAKE_Z);
+H.scene.add(stairs);
+for(let i=0;i<7;i++){
+  const height=.31*(i+1), depth=8.45-i*.48;
+  const step = new T.Mesh(new T.BoxGeometry(3.65-.1*i,height,.52),new T.MeshLambertMaterial({color:C.cream}));
+  step.position.set(0,height/2,depth);
+  const lip = new T.Mesh(new T.BoxGeometry(3.68-.1*i,.07,.56),gild);
+  lip.position.set(0,height,depth);
+  stairs.add(step,lip);
+}
+const express = village(T,H.scene,CLR_X);
 
 // Colorful wrapped birthday gift boxes around the doily
 const paintGift = (col, rib) => (P) => {
@@ -805,9 +821,9 @@ for (const [dx, dz, col, rib, yaw] of [[-4.8, 1.5, C.berryHi, C.goldHi, 0.3], [4
     h: 1.2, roof: 'flat', center: true, paper: H.paper, seed: Math.round(Math.abs(dx * 7 + dz)),
     print: { pxPerUnit: 34, effects: 1 }, paints: { wall: paintGift(col, rib), roof: paintGift(P2.shade(col, 0.15), rib) },
   });
-  cakePedestalAct.push(H.popup(null, null, { node: gNode, height: 1.2, x: CLR_X + dx, z: CAKE_Z + dz, yaw, level: true }));
+  cakePedestalAct.push(H.popup(null, null, { node: gNode, height: 1.2, x: CLR_X + dx*.78, z: -56 + dz, yaw, level: true }));
 }
-const cakeWorldLamp = H.lamp(CLR_X, 6.2, CAKE_Z + 1.5, 1.6, 24);
+H.lamp(CLR_X, 5.4, CAKE_Z + 3.8, 1.6, 24);
 
 // ---- 7. Little Girl Rig (Starts at z = START_Z in the quiet winter forest!) ---------------------------------------
 const girlCard = makeCard(girlBackPiece[0], { paint: girlBackPiece[1], paper: H.paper, thickness: 0.08, edgeWidth: 0.055, pxPerUnit: 68, seed: 88, back: 'mirror' });
@@ -855,11 +871,11 @@ const act1Forest = [];
 const act2Forest = [];
 const cakeWorldDeco = [];
 const surpriseFriends = [];
-const greetings = [];
+
 
 function putPine(x, z, bag, scale = 1, idx = 0) {
   const h = H.popup(PINE_PTS, null, { materials: PINE_MATS[idx % PINE_MATS.length], x, z, cross: true, scale, sway: 0.22 });
-  if (idx % 3 === 1) H.glowing(h.group);
+  if (idx % 3 !== 2) H.glowing(h.group);
   bag.push(h);
 }
 function putMush(x, z, bag, kind = 0, scale = 1) {
@@ -916,75 +932,55 @@ putPine(pathX(ARCH_Z) - 5.8, ARCH_Z - 0.6, act2Forest, 1.15, 1);
 putPine(pathX(ARCH_Z) + 5.8, ARCH_Z - 0.6, act2Forest, 1.15, 1);
 H.lamp(pathX(ARCH_Z), 4.5, ARCH_Z - 3.2, 1.35, 18); // Golden glow beckoning through the mushroom archway!
 
-// ACT III — Secret Warm Candlelit Cake World Perimeter (z = -24 .. -56)
-[[-6.8, -28.0], [7.0, -28.2], [-7.4, -36.0], [7.6, -36.2], [-5.2, -48.5], [2.4, -50.2], [-2.0, -51.5], [-9.2, -45.5], [9.2, -45.5]].forEach(([dx, z], i) => {
-  putPine(CLR_X + dx, z, cakeWorldDeco, between(0.92, 1.14), i + 1);
-});
-putCabin(CLR_X + 5.4, -46.8, -0.38, '#8b4c2d', C.berryDeep, cakeWorldDeco);
-putMush(CLR_X - 5.8, -32.2, cakeWorldDeco, 0, 1.35);
-putMush(CLR_X + 5.9, -32.0, cakeWorldDeco, 1, 1.2);
-putMush(CLR_X - 5.5, -39.5, cakeWorldDeco, 2, 1.12);
-putMush(CLR_X + 5.6, -39.2, cakeWorldDeco, 3, 1.15);
-putMush(CLR_X - 4.2, -46.5, cakeWorldDeco, 4, 1.0);
-putBush(CLR_X - 6.5, -35.8, cakeWorldDeco, 0, 0.95);
-putBush(CLR_X + 6.5, -35.8, cakeWorldDeco, 1, 0.95);
-putSnowHill(CLR_X - 13, -50, cakeWorldDeco, 1.15);
-putSnowHill(CLR_X + 13, -51, cakeWorldDeco, 1.15);
-putSnowHill(CLR_X, -57, cakeWorldDeco, 1.3);
-
-// ACT IV — SURPRISE! All 4 Woodland Friends Pop Up Cleanly Inside the 9:16 Portrait Semicircle at t = 38.0 s!
-putAnimal(CLR_X + 3.35, CAKE_Z + 4.3, surpriseFriends, catPartyPiece, CAT_MAT, 0.9, -0.24); // Tabby kitten on bench w/ party hat!
-putAnimal(CLR_X - 3.45, CAKE_Z + 4.0, surpriseFriends, fawnPiece, FAWN_MAT, 0.9, 0.26);     // Spotted fawn w/ crimson bow!
-putAnimal(CLR_X + 2.35, CAKE_Z + 6.4, surpriseFriends, foxPiece, FOX_MAT, 0.86, -0.3);      // Little red fox w/ wrapped gift!
-putAnimal(CLR_X - 2.35, CAKE_Z + 6.2, surpriseFriends, rabbitPiece, RABBIT_MAT, 0.84, 0.24); // White Alice rabbit w/ gold star!
-
-// ---- 9. Cute Rounded Birthday Greeting Cards: 「蘑菇，生日快乐」 & 「一切顺遂」 -----------------------------------
-const paintCuteCard = (title, sub, accentCol, showMiniMush = false) => (P) => {
-  const { box } = P, { x0, y0, w, h } = box;
-  P.gradient('#fffcf5', '#f8e9cc', 0.08);
-  P.felt(0.3);
-  // Cute rounded double scalloped-feel storybook border
-  P.layer((g) => {
-    g.strokeStyle = accentCol; g.lineWidth = 0.095;
-    g.beginPath(); g.roundRect(x0 + 0.18, y0 + 0.18, w - 0.36, h - 0.36, 0.32); g.stroke();
-  }, accentCol, { lip: 0.3, shadow: 0.3 });
-  P.layer((g) => {
-    g.strokeStyle = C.gold; g.lineWidth = 0.05;
-    g.beginPath(); g.roundRect(x0 + 0.33, y0 + 0.33, w - 0.66, h - 0.66, 0.24); g.stroke();
-    // Playful golden stars & berry dots at the corners
-    for (const [cx, cy] of [[x0 + 0.62, y0 + h - 0.56], [x0 + w - 0.62, y0 + h - 0.56], [x0 + 0.62, y0 + 0.56], [x0 + w - 0.62, y0 + 0.56]]) {
-      g.fillStyle = C.goldHi; g.beginPath(); g.arc(cx, cy, 0.14, 0, Math.PI * 2); g.fill();
-      g.fillStyle = accentCol; g.beginPath(); g.arc(cx, cy, 0.06, 0, Math.PI * 2); g.fill();
-    }
-    if (showMiniMush) {
-      // Adorable mini red spotted mushroom charm right above the title!
-      const mx = 0, my = y0 + h * 0.84;
-      g.fillStyle = C.creamDeep; g.fillRect(mx - 0.06, my - 0.16, 0.12, 0.16);
-      g.fillStyle = C.berryHi; g.beginPath(); g.arc(mx, my - 0.01, 0.18, 0, Math.PI); g.closePath(); g.fill();
-      g.fillStyle = '#fff'; g.beginPath(); g.arc(mx - 0.06, my + 0.07, 0.036, 0, Math.PI * 2); g.fill();
-      g.beginPath(); g.arc(mx + 0.06, my + 0.06, 0.032, 0, Math.PI * 2); g.fill();
-    }
-  }, C.gold, { lip: 0.3 });
-  P.text(title, 0, y0 + h * (sub ? 0.56 : 0.54), {
-    size: Math.min(0.78, w * 0.122), color: '#3b2024', font: CUTE_FONT, weight: 700,
-  });
-  if (sub) {
-    P.text(sub, 0, y0 + h * 0.26, {
-      size: Math.min(0.28, w * 0.05), color: '#8e3b46', font: CUTE_FONT, weight: 600,
-    });
+// Layered trail edges: stagger trunks, small details and warm pools of light.
+for (const side of [-1,1]) {
+  for(let i=0; i<11; i++){
+    const z=27-i*4.15+side*.7, bag=z>5?act1Forest:act2Forest;
+    const at=(d)=>pathX(z)+side*d;
+    putPine(at(between(3.25,4.1)),z,bag,between(.7,1.23),i+3);
+    putPine(at(between(6.2,7.8)),z-1.5,bag,between(1,1.48),i);
+    putBush(at(2.32),z+.78,bag,i,between(.54,.81));
+    if(i%3===0) putFence(at(2.5),z-1.4,bag,-side*1.22,.83);
+    if(i%3===1) putAnimal(at(2.36),z-1.35,bag,stumpPiece,STUMP_MAT,.86);
+    if(i%3===2) putMush(at(2.6),z-1.2,bag,i%5,.84);
+    if(i%2===0) express.lantern(at(1.82),z-.45);
   }
-};
-
-greetings.push(H.popup(P2.shape.rect(8.6, 3.2), paintCuteCard('蘑菇，生日快乐', '森林小伙伴的秘密派对', C.berryHi, true), {
-  x: CLR_X, z: CAKE_Z - 9.8, yaw: 0.015, res: 1.2,
-}));
-greetings.push(H.popup(P2.shape.rect(6.8, 2.85), paintCuteCard('一切顺遂', '', C.teal, false), {
-  x: CLR_X, z: CAKE_Z - 14.0, yaw: -0.015, res: 1.2,
-}));
+  for(const z of [20,8,-8]) {
+    const depth=z-side*1.7;
+    putCabin(pathX(depth)+side*4.05,depth,-side*.42,'#9b4a29',C.berry,act1Forest);
+  }
+  for(const z of [-26,-32,-38,-44]) putPine(CLR_X+side*7.4,z,cakeWorldDeco,1.18,1);
+  for(let i=0;i<4;i++){
+    putPine(CLR_X+side*(2.6+i*1.7),-45-i%2*3,cakeWorldDeco,1.12+i*.09,i);
+  }
+  putCabin(CLR_X+side*4.8,-40,-side*.28,'#b55334',C.berry,cakeWorldDeco);
+  putMush(CLR_X+side*5.9,-31,cakeWorldDeco,side<0?4:1,.93);
+  putBush(CLR_X+side*5.25,-29.6,cakeWorldDeco,0,.8);
+  putSnowHill(CLR_X+side*6,-54,cakeWorldDeco,1.7);
+}
+const villageProps=[];
+for (const side of [-1,1]) {
+  for(let i=0;i<6;i++){
+    putPine(CLR_X+side*(5.2+i%2*1.95),-51-i*2.9,villageProps,.72+i*.09,i);
+    putBush(CLR_X+side*4.5,-51-i*2.5,villageProps,i,.68);
+  }
+  putMush(CLR_X+side*4.45,-53,villageProps,side<0?0:1,.92);
+  putCabin(CLR_X+side*4.7,-60,-side*.4,'#a6442c',C.berryDeep,villageProps);
+  express.lantern(CLR_X+side*4.8,-54);
+  putSnowHill(CLR_X+side*11,-67,villageProps);
+}
+putMush(CLR_X-3.4,-56,villageProps,4,1.26);
+putAnimal(CLR_X+3.42,-51.8,surpriseFriends,catPartyPiece,CAT_MAT,1.08,-.15);
+putAnimal(CLR_X-3.17,-51.8,surpriseFriends,fawnPiece,FAWN_MAT,1.12,.15);
+putAnimal(CLR_X+2.12,-48.35,surpriseFriends,foxPiece,FOX_MAT,.95,-.12);
+putAnimal(CLR_X-2.12,-48.35,surpriseFriends,rabbitPiece,RABBIT_MAT,1.11,.12);
+const forest = [...act1Forest,...act2Forest,...cakeWorldDeco];
+const wishes = [document.getElementById('birthday'),document.getElementById('luck')];
+const flash = document.getElementById('light');
 
 // ---- 10. Paper Life: Snowflakes + Golden Wonderland Sparkles ------------------------------------------------------
-const life = createLife({ scene: H.scene, camera: H.camera, heroHeight: 3.6, seed: 25, wind: [0.55, 0.3] });
-life.fallers({ count: isPhone ? 18 : 28, cut: 'flake', colors: ['#ffffff', '#eaf3ff', '#fff4d6'], size: [0.14, 0.24], fall: [0.42, 0.8], sway: 0.55 });
+const life = createLife({ scene: H.scene, camera: H.camera, heroHeight: 3.6, seed: 25, wind: [0.55, 0.3], box:{w:7,d:11,h:5.6} });
+life.fallers({ count: 145, cut: 'flake', colors: ['#ffffff', '#eaf3ff', '#fff4d6'], size: [0.04, 0.095], fall: [0.28, 0.55], sway: 0.18, wind:.21 });
 life.motes({ count: isPhone ? 18 : 28, colors: [C.amberGlow, C.goldHi, '#86f2e8'], size: [0.055, 0.09], height: [0.5, 4.4], glow: 0.95 });
 H.onStep((t, dt) => life.update(dt, H.target));
 H.onRestart(() => life.reset(H.target));
@@ -997,25 +993,28 @@ function girlState(t) {
   let z, x, y = 0, rock = 0;
   if (s < 12.5) {
     // Act I: Calm lonely stroll in winter snow (z = 24 -> 16), pausing playfully when the butterfly greets her at t=6..10s
-    const u = smootherstep(0.6, 6.2, s) * 0.55 + smootherstep(9.2, 12.5, s) * 0.45;
+    const u = smootherstep(4.2, 7.5, s) * 0.55 + smootherstep(9.2, 12.5, s) * 0.45;
     z = START_Z + (16.0 - START_Z) * u;
     x = pathX(z);
-    const moving = (s > 0.6 && s < 6.4) || (s > 9.2 && s < 12.5);
+    const moving = (s > 4.2 && s < 7.5) || (s > 9.2 && s < 12.5);
     y = moving ? Math.abs(Math.sin(s * 5.2)) * 0.16 : Math.abs(Math.sin(s * 2.5)) * 0.04;
     rock = moving ? Math.sin(s * 5.2) * 0.05 : Math.sin(s * 2.4) * 0.025;
   } else if (s < 28.0) {
-    // Act II: Joyful eager chase after the butterfly through giant mushrooms & archway (z = 16 -> CAKE_Z + 7.1)
+    // Act II: Joyful eager chase after the butterfly through giant mushrooms & archway (z = 16 -> CAKE_Z + 10.2)
     const u = smootherstep(12.5, 28.0, s);
-    z = 16.0 + ((CAKE_Z + 7.1) - 16.0) * u;
-    x = pathX(z);
+    z = 16.0 + ((CAKE_Z + 10.2) - 16.0) * u;
+    x = pathX(z)+(CLR_X-pathX(z))*smootherstep(23,28,s);
     y = Math.abs(Math.sin(s * 7.6)) * 0.28;
     rock = Math.sin(s * 7.6) * 0.085;
   } else {
-    // Act III & IV: Stops right at the front of the cake doily in awe, then hops with joy when her friends pop out!
-    z = CAKE_Z + 7.1;
+    // Walk up the gilded steps and through the two pierced walls.
+    const walk = smootherstep(31,38,s);
+    z = CAKE_Z+10.2 - 27.2*walk;
     x = CLR_X;
+    const floor = 2.24*smootherstep(8.9,5.35,z-CAKE_Z)*smootherstep(-9,-5.4,z-CAKE_Z);
+    const cheerStep = Math.sin(walk*Math.PI);
     const cheer = smootherstep(38.0, 39.0, s) * (1 - smootherstep(43.2, 45.0, s));
-    y = cheer * Math.abs(Math.sin(s * 8.4)) * 0.36 + (1 - cheer) * Math.abs(Math.sin(s * 2.4)) * 0.05;
+    y = floor + cheerStep*Math.abs(Math.sin(s*8.8))*.19 + cheer * Math.abs(Math.sin(s * 8.4)) * 0.36 + (1 - cheer) * Math.abs(Math.sin(s * 2.4)) * 0.05;
     rock = cheer * Math.sin(s * 8.4) * 0.09 + (1 - cheer) * Math.sin(s * 2.2) * 0.025;
   }
   return { x, y, z, rock };
@@ -1031,9 +1030,10 @@ function butterflyState(t) {
   } else if (s < 5.8) {
     // Fluttering gently in from upper-right foreground into her path
     const u = smootherstep(0, 5.8, s);
-    x = gs.x + 2.4 * (1 - u) + Math.sin(s * 2.1) * 0.7;
-    y = 4.2 * (1 - u) + 2.65 * u + Math.sin(s * 3.8) * 0.25;
-    z = gs.z + 2.2 * (1 - u) - 2.4 * u;
+    x = gs.x + 1.05 * (1 - u) + Math.sin(s * 2.1) * 0.55
+      -1.8*smootherstep(0,1.1,s)*(1-smootherstep(1.4,2.5,s));
+    y = 2.85 + Math.sin(s * 3.8) * 0.25 + Math.sin(u*Math.PI);
+    z = gs.z - 2.4 - .3*u;
     yaw = Math.cos(s * 2.1) * 0.6;
   } else if (s < 12.5) {
     // Dances playfully around her hat to beckon her forward!
@@ -1046,80 +1046,44 @@ function butterflyState(t) {
     // Leads her in an enchanting S-curve through the giant mushroom forest & archway!
     const u = smootherstep(12.5, 28.0, s);
     z = gs.z - 3.6 - Math.sin(u * Math.PI) * 1.2;
-    x = pathX(z) + Math.sin(s * 2.4) * 1.35;
+    const lead=smootherstep(12.5,13.75,s);
+    const approach=smootherstep(23,28,s);
+    x = (1-lead)*(gs.x+Math.sin((s-5.8)*1.45)*1.65)
+      +lead*(pathX(z)*(1-approach)+CLR_X*approach+Math.sin(s*2.4)*1.35);
     y = 2.65 + Math.sin(s * 3.6) * 0.45 + smootherstep(24, 27.5, s) * 1.1;
     yaw = Math.atan2(Math.cos(s * 2.4) * 1.35, -2.5);
   } else if (s < 36.5) {
-    // Spirals up around the blooming pistachio flower cake!
-    const u = smootherstep(28.0, 36.5, s);
-    const a = u * Math.PI * 2.4;
-    const rad = 4.2 * (1 - u) + 0.2;
-    x = CLR_X + Math.cos(a) * rad;
-    z = CAKE_Z + Math.sin(a) * rad;
-    y = 3.2 + u * 2.55 + Math.sin(s * 4.0) * 0.2;
-    yaw = -a;
+    const enter=smootherstep(29,32.6,s);
+    x=CLR_X+Math.sin(s*2.4)*(1.4-enter*.92);
+    z=gs.z-3.6;
+    y=3.75+1.05*enter+.19*Math.sin(s*3.8);
+    yaw=.4*Math.sin(s*2);
   } else {
-    // Alights gently atop the cake crown, wings fluttering softly!
-    x = CLR_X + 0.1; y = 5.45 + Math.sin(s * 2.2) * 0.08; z = CAKE_Z + 0.45;
-    yaw = 0.25; flapHz = 10;
+    x=CLR_X+1.5*Math.sin(s*1.3); y=4.3+.38*Math.sin(s*2.2); z=gs.z-1.4;
+    yaw=.28; flapHz=13;
   }
   return { x, y, z, yaw, flapHz };
 }
 
 // Smooth color interpolation for Cool Winter Forest -> Warm Golden Candlelit Cake World!
-const THREE = H.THREE;
-const colKeyCool = new THREE.Color('#e8f1ff'), colKeyWarm = new THREE.Color('#ffebc8');
-const colFillCool = new THREE.Color('#aac9ee'), colFillWarm = new THREE.Color('#f0c898');
-const colHazeCool = new THREE.Color('#b4cce4'), colHazeWarm = new THREE.Color('#e8d2b2');
-const colSkyCool = new THREE.Color('#c6dcf2'), colSkyWarm = new THREE.Color('#f0dcc0');
-const tmpColor = new THREE.Color();
+const colKeyCool = new T.Color('#e8f1ff'), colKeyWarm = new T.Color('#ffebc8');
+const colFillCool = new T.Color('#aac9ee'), colFillWarm = new T.Color('#f0c898');
+const colHazeCool = new T.Color('#b4cce4'), colHazeWarm = new T.Color('#e8d2b2');
+const colSkyCool = new T.Color('#c6dcf2'), colSkyWarm = new T.Color('#f0dcc0');
+const tmpColor = new T.Color();
 
 const cam = (t) => {
   const s = filmOn ? Math.min(FILM, Math.max(0, t)) : 0;
   const gs = girlState(s);
-  const bs = butterflyState(s);
-  const reveal = smootherstep(26.5, 33.5, s);   // Entering Cake World crane-up reveal!
-  const party = smootherstep(37.5, 42.5, s);    // Slight pull-back to embrace all 4 popping friends!
-  const finale = smootherstep(43.0, 49.0, s);   // Final settle onto Cake + Friends + Both Cute Cards!
-
-  // Smooth camera target progression
-  const forestTgtX = gs.x * 0.72 + bs.x * 0.28;
-  const forestTgtZ = gs.z - 2.4;
-  const tgtX = forestTgtX * (1 - reveal) + CLR_X * reveal;
-  const tgtY = (1.85 * (1 - reveal) + 2.35 * reveal) * (1 - finale) + 2.15 * finale;
-  const tgtZ = (forestTgtZ * (1 - reveal) + (CAKE_Z + 0.6) * reveal) * (1 - finale) + (CAKE_Z - 3.0) * finale;
-
-  // Cinematic camera choreography: calm establishing -> intimate weaving chase -> crane-up reveal -> wide storybook finale
-  const chaseWeave = smootherstep(12.5, 16.0, s) * (1 - reveal) * Math.sin(s * 0.42) * 0.24;
-  const revealArc = Math.sin(reveal * Math.PI * 0.65) * 0.22 * (1 - finale);
-  const azim = -0.14 + chaseWeave + revealArc;
-  const dist = 28.0 - smootherstep(5.5, 13.0, s) * 3.8 + reveal * 4.5 + party * 3.8 + finale * 5.2;
-  const pitchDeg = 45.0 - smootherstep(6.0, 14.0, s) * 5.0 + reveal * 3.5 - finale * 3.2;
-
-  const bfPull = smootherstep(5.8, 7.6, s) * (1 - smootherstep(10.0, 12.2, s));
-  const archPull = smootherstep(23.8, 25.8, s) * (1 - smootherstep(27.0, 29.0, s));
-  const card1Pull = smootherstep(42.8, 44.8, s) * (1 - smootherstep(46.8, 49.0, s));
-
-  let fx = gs.x, fy = 1.75, fz = gs.z - 0.8;
-  if (reveal > 0.01) {
-    fx = fx * (1 - reveal) + CLR_X * reveal;
-    fy = fy * (1 - reveal) + 2.4 * reveal;
-    fz = fz * (1 - reveal) + CAKE_Z * reveal;
-  }
-  fx = fx * (1 - bfPull) + bs.x * bfPull;
-  fz = fz * (1 - bfPull) + bs.z * bfPull;
-  fz = fz * (1 - archPull) + (ARCH_Z - 3.5) * archPull;
-  fz = fz * (1 - card1Pull) + (CAKE_Z - 9.8) * card1Pull;
-  fz = fz * (1 - finale) + (CAKE_Z - 2.4) * finale;
-
-  const focusBand = 0.30 + party * 0.12 + finale * 0.24;
-  const maxBlur = 11.5 - party * 2.2 - finale * 4.5;
-
-  return {
-    tgt: [tgtX, tgtY, tgtZ], focus: [fx, fy, fz], focusBand, maxBlur,
-    yaw: azim, dist, pitchDeg,
-    pos: polarCameraPos({ target: [tgtX, tgtY, tgtZ], azim, pitchDeg, dist, time: s, drift: 0.055 }),
-  };
+  const look = -smootherstep(.1,1.25,s)+2*smootherstep(1.35,3,s)-smootherstep(3.15,4.35,s);
+  const cake=smootherstep(22,28,s);
+  const entry=smootherstep(31,35,s);
+  const party=smootherstep(35,39,s);
+  const dx=look*2.4;
+  const tgt=[gs.x+dx, 2.85+cake*1.06+party*.9,gs.z-3.3-cake*2.1];
+  const pos=[gs.x+dx*.3, 12.5+cake*4.8-12.1*entry+7.6*party,gs.z+20+cake*14-21*entry+19*party];
+  const dist=Math.hypot(...pos.map((v,i)=>v-tgt[i]));
+  return {tgt,pos,dist,yaw:0,pitchDeg:20,focus:[gs.x,2,gs.z],focusBand:.95,maxBlur:1.7};
 };
 
 const continuity = checkContinuity(cam, { duration: FILM, fps: 30, maxPosStep: 2.2, maxDistStep: 2.0 });
@@ -1141,7 +1105,28 @@ H.setCameraController((t, dt, ctx) => {
   leftWingPivot.rotation.z = -(0.22 + flap);
 
   // 3) Keep pedestal & cake heart hidden until Act III reveal (zero flat net clutter before t=27.9 s!), then bloom the 8 green petals!
-  pedestalNode.visible = s >= 27.9;
+  pedestalNode.visible = s >= 27.9 && s < 34.9;
+  stairs.visible=pedestalNode.visible;
+  stairs.scale.y=Math.max(.001,smootherstep(28.3,29.45,s));
+  express.tick(s,gs.z);
+  flash.style.opacity=String(smootherstep(34.3,34.89,s)*(1-smootherstep(34.94,35.65,s)));
+  for (const h of villageProps) h.group.visible=s>=34.9;
+  for (const h of surpriseFriends) h.group.visible=s>=38;
+  for (const h of forest) {
+    const dz=h.z-gs.z;
+    h.group.visible=dz<6 && dz> -48 && s<34.9;
+    if(h.group.visible) {
+      // Part the foreground as it passes the lens, preserving sight of the girl on bends.
+      const side=Math.sign(h.x-pathX(h.z));
+      h.group.position.x=h.x+side*6*smootherstep(.4,6,dz);
+    }
+  }
+  for (let i=1;i<cakePedestalAct.length;i++) cakePedestalAct[i].group.visible=s>=34.9;
+  wishes.forEach((el,i)=>{
+    const u=smootherstep(i?47:43.2,i?47.8:44,s);
+    el.hidden=!u; el.style.opacity=String(u);
+    el.style.transform=`translate(-50%,${(1-u)*(i?35:-35)}%) scale(${.85+.15*u})`;
+  });
   cakeHeartNode.visible = s >= 29.1;
   for (const { pivot, idx } of petalPivots) {
     const startT = 29.4 + idx * 0.15;
@@ -1151,7 +1136,7 @@ H.setCameraController((t, dt, ctx) => {
     } else {
       const spring = p + Math.sin(p * Math.PI) * 0.08;
       pivot.scale.setScalar(Math.min(1.06, spring));
-      pivot.rotation.x = -0.28 + p * 0.72; // lush open green lotus-flower cake bloom!
+      pivot.rotation.x = -0.18 + p * 0.49; // lush open green lotus-flower cake bloom!
     }
   }
 
@@ -1166,7 +1151,7 @@ H.setCameraController((t, dt, ctx) => {
   tmpColor.copy(colHazeCool).lerp(colHazeWarm, warm);
   if (H.scene.background && H.scene.background.isColor) H.scene.background.copy(tmpColor);
   ctx.post.o.haze = '#' + tmpColor.getHexString();
-  ctx.post.o.saturation = 1.14 + warm * 0.12;
+  ctx.post.o.saturation = 1.12 - warm * 0.06;
   ctx.post.o.exposure = 1.0 + warm * 0.04;
 
   // 5) Camera & Dynamic Eye-Guiding DOF
@@ -1188,19 +1173,18 @@ const rise = (handles, gap = 0.055) => handles.forEach((h, i) => H.fold(h, true,
 const player = new FeltPianoPlayer(SCORE);
 const replayEl = document.getElementById('replay');
 
-// Act I forest & girl stand immediately; Act II rises as she chases the butterfly; Act III blooms the cake; Act IV springs the friends & cards!
-H.cue(0.05, () => {
+// Preserve the gate pose across the first frame of playback and replays.
+H.onRestart(() => {
   girlH.reset(1);
-  act1Forest.forEach((h) => h.reset(1));
+  forest.forEach((h) => h.reset(1));
 });
-H.cue(8.5, () => { if (filmOn) rise(act2Forest, 0.045); });
-H.cue(23.0, () => { if (filmOn) rise(cakeWorldDeco, 0.045); });
 H.cue(28.0, () => { if (filmOn) { rise(cakePedestalAct, 0.08); player.chime([65, 69, 72, 77, 81, 84], { vel: 0.11, step: 0.07 }); } });
 H.cue(29.2, () => { if (filmOn) rise(cakeHeartAct, 0.1); });
-H.cue(31.8, () => { if (filmOn) { rise(cakeCrownAct, 0.06); player.chime([69, 72, 77, 81, 84], { vel: 0.11, step: 0.065 }); } });
+H.cue(30.3, () => { if (filmOn) { rise(cakeCrownAct, 0.025); player.chime([69, 72, 77, 81, 84], { vel: 0.11, step: 0.065 }); } });
+H.cue(33, () => villageProps.forEach(h=>h.reset(1)));
 H.cue(38.0, () => { if (filmOn) { rise(surpriseFriends, 0.12); player.chime([69, 72, 77, 81, 84], { vel: 0.12, step: 0.065 }); } });
-H.cue(43.2, () => { if (filmOn) { H.fold(greetings[0], true); player.chime([72, 77, 81, 84], { vel: 0.11, step: 0.075 }); } });
-H.cue(47.0, () => { if (filmOn) { H.fold(greetings[1], true); player.chime([72, 77, 81, 84, 89], { vel: 0.12, step: 0.08 }); } });
+H.cue(43.2, () => { if (filmOn) { player.chime([72, 77, 81, 84], { vel: 0.11, step: 0.075 }); } });
+H.cue(47.0, () => { if (filmOn) { player.chime([72, 77, 81, 84, 89], { vel: 0.12, step: 0.08 }); } });
 H.cue(53.8, () => { if (filmOn) replayEl.hidden = false; });
 
 H.setMusicRenderer((sec, sr, from) => renderScoreOffline(SCORE, sec, { sampleRate: sr, from }));
@@ -1245,7 +1229,7 @@ loadEl.hidden = true;
 H.start();
 // Pre-open ONLY the quiet winter forest + little girl behind the gate so Cake World & Friends remain a complete surprise!
 girlH.reset(1);
-act1Forest.forEach((h) => h.reset(1));
+forest.forEach((h) => h.reset(1));
 if (Q.has('play') || Q.has('capture')) {
   beginFilm();
 } else {
