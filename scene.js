@@ -589,12 +589,199 @@ const paintSnowBush = (col) => (P) => {
   P.innerShade(C.ink, { alpha: 0.28, blurPx: 5 });
 };
 
+// Varied storybook winter plants: winter birch/golden round trees, frosted ferns, winter blossoms & holly shrubs!
+function roundTreeOutline(h, w) {
+  const pts = [[-w * 0.09, 0], [w * 0.09, 0], [w * 0.068, h * 0.36]];
+  const cy = h * 0.65, rx = w * 0.49, ry = h * 0.34;
+  for (let i = 0; i <= 24; i++) {
+    const a = -0.34 * Math.PI + (i / 24) * 1.68 * Math.PI;
+    const lobe = 1 + 0.085 * Math.sin(i * 1.9);
+    pts.push([Math.cos(a) * rx * lobe, cy + Math.sin(a) * ry * lobe]);
+  }
+  pts.push([-w * 0.068, h * 0.36]);
+  return pts;
+}
+const paintWinterBirch = ({ foliageHi, foliageLo, birch = true, berries = C.berryHi }) => (P) => {
+  const { box } = P, { w, h, y0 } = box;
+  P.gradient(foliageHi, foliageLo, 0.16); P.felt(0.45);
+  // Soft layered watercolor foliage puffs across the rounded crown
+  P.layer((g) => {
+    const mid = P2.shade(foliageHi, -0.08);
+    for (const [ox, oy, rr, col] of [
+      [-0.22, 0.62, 0.23, mid], [0.22, 0.61, 0.22, mid],
+      [-0.08, 0.72, 0.25, foliageHi], [0.1, 0.71, 0.23, foliageHi],
+      [0, 0.8, 0.22, P2.shade(foliageHi, 0.14)],
+    ]) {
+      g.fillStyle = col; g.beginPath(); g.arc(ox * w, y0 + oy * h, rr * w, 0, Math.PI * 2); g.fill();
+    }
+  }, foliageHi, { lip: 0.25 });
+  // Slender white birch or warm bark trunk + delicate forked branches
+  P.layer((g) => {
+    g.fillStyle = birch ? '#f1eadf' : '#6c4529';
+    g.beginPath();
+    g.moveTo(-w * 0.08, y0); g.lineTo(w * 0.08, y0); g.lineTo(w * 0.052, y0 + h * 0.5); g.lineTo(-w * 0.052, y0 + h * 0.5);
+    g.closePath(); g.fill();
+    g.strokeStyle = birch ? '#4b3b34' : '#3a2214'; g.lineWidth = Math.max(0.026, w * 0.011);
+    if (birch) {
+      for (const [by, bw] of [[0.08, 0.06], [0.15, 0.05], [0.23, 0.055], [0.31, 0.045], [0.39, 0.04]]) {
+        g.beginPath(); g.moveTo(-w * bw, y0 + h * by); g.lineTo(w * bw * 0.7, y0 + h * (by + 0.01)); g.stroke();
+      }
+    }
+    g.lineWidth = Math.max(0.032, w * 0.016); g.lineCap = 'round';
+    g.strokeStyle = birch ? '#dfd5c6' : '#58351e';
+    g.beginPath();
+    g.moveTo(0, y0 + h * 0.42); g.lineTo(-w * 0.16, y0 + h * 0.58);
+    g.moveTo(0, y0 + h * 0.45); g.lineTo(w * 0.16, y0 + h * 0.6);
+    g.moveTo(0, y0 + h * 0.46); g.lineTo(0, y0 + h * 0.65);
+    g.stroke();
+  }, birch ? '#f1eadf' : '#6c4529', { lip: 0.38 });
+  // Soft curved snow puffs resting along the upper canopy rim
+  P.layer((g) => {
+    g.fillStyle = C.snowPure;
+    for (const [sx, sy, rx, ry] of [[0, 0.9, 0.27, 0.065], [-0.24, 0.78, 0.17, 0.052], [0.24, 0.77, 0.17, 0.052]]) {
+      g.beginPath(); g.ellipse(sx * w, y0 + sy * h, rx * w, ry * h, 0, 0, Math.PI * 2); g.fill();
+    }
+  }, C.snowPure, { lip: 0.62, shadow: 0.45 });
+  // Jewel winterberry accents nestled in the branches
+  P.layer((g) => {
+    g.fillStyle = berries;
+    for (const [bx, by] of [[-0.24, 0.62], [-0.1, 0.72], [0.16, 0.68], [0.26, 0.56], [0.02, 0.58], [-0.18, 0.48]]) {
+      g.beginPath(); g.arc(bx * w, y0 + by * h, w * 0.03, 0, Math.PI * 2); g.fill();
+    }
+  }, berries, { lip: 0.35 });
+  P.innerShade(C.ink, { alpha: 0.24, blurPx: 5 });
+};
+
+// Frosted Winter Fern Clump (冬季雪蕨)
+const fernPiece = P2.drawnPiece((g) => {
+  const ink = (lw = 0.03) => { g.strokeStyle = C.ink; g.lineWidth = lw; g.lineJoin = 'round'; g.lineCap = 'round'; };
+  const fronds = [
+    [-0.95, 1.05, -0.58, 0.74, '#2f6a52'],
+    [0.98, 1.02, 0.58, 0.72, '#2c654d'],
+    [-0.62, 1.52, -0.32, 0.96, '#3e8463'],
+    [0.64, 1.48, 0.34, 0.94, '#3b7f5f'],
+    [-0.22, 1.78, -0.1, 1.08, '#4f9972'],
+    [0.24, 1.72, 0.12, 1.06, '#488f6b'],
+    [0.0, 1.92, 0.02, 1.15, '#5ca87d'],
+  ];
+  // Base snow-moss anchor so the die-cut silhouette is one clean connected piece
+  g.fillStyle = '#244f3d'; D.ell(g, 0, 0.16, 0.52, 0.18);
+  for (const [tx, ty, cx, cy, col] of fronds) {
+    const steps = 6;
+    for (let s = 1; s <= steps; s++) {
+      const u = s / steps, mu = 1 - u;
+      const px = 2 * mu * u * cx + u * u * tx;
+      const py = 0.08 * mu * mu + 2 * mu * u * cy + u * u * ty;
+      const dx = 2 * mu * cx + 2 * u * (tx - cx);
+      const dy = 2 * mu * (cy - 0.08) + 2 * u * (ty - cy);
+      const ang = Math.atan2(dy, dx);
+      const leafLen = (0.34 - u * 0.18) * (s === steps ? 0.65 : 1);
+      const leafW = 0.11 - u * 0.04;
+      g.fillStyle = u > 0.78 ? '#cfe6dc' : col;
+      for (const side of [-1, 1]) {
+        g.save();
+        g.translate(px, py);
+        g.rotate(ang + side * 1.05);
+        g.beginPath(); g.ellipse(leafLen * 0.45, 0, leafLen * 0.6, leafW, 0, 0, Math.PI * 2); g.fill();
+        ink(0.022); g.stroke();
+        g.restore();
+      }
+    }
+    g.strokeStyle = '#1b3d2f'; g.lineWidth = 0.042;
+    g.beginPath(); g.moveTo(0, 0.06); g.quadraticCurveTo(cx, cy, tx, ty); g.stroke();
+  }
+  g.fillStyle = C.snowPure; D.ell(g, -0.14, 0.15, 0.24, 0.08); D.ell(g, 0.18, 0.13, 0.18, 0.07);
+}, { w: 2.35, h: 2.15, res: 76, name: 'winter-fern' });
+
+// Winter Hellebore / Snowdrop Blossom Cluster (雪中冬花)
+const blossomPiece = P2.drawnPiece((g) => {
+  const ink = (lw = 0.028) => { g.strokeStyle = C.ink; g.lineWidth = lw; g.lineJoin = 'round'; };
+  // Lush dark-sage winter leaf rosette at base
+  for (const [lx, ly, rx, ry, rot, col] of [
+    [-0.56, 0.34, 0.42, 0.2, 0.35, '#2b5e4b'],
+    [0.56, 0.34, 0.42, 0.2, -0.35, '#2f6550'],
+    [-0.3, 0.52, 0.36, 0.22, 0.72, '#3a795f'],
+    [0.32, 0.52, 0.36, 0.22, -0.72, '#37735a'],
+    [0.0, 0.44, 0.38, 0.24, 0, '#44886b'],
+  ]) {
+    g.save(); g.translate(lx, ly); g.rotate(rot);
+    g.fillStyle = col; g.beginPath(); g.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2); g.fill(); ink(0.026); g.stroke();
+    g.restore();
+  }
+  // Sturdy stems connecting flowers solidly to the rosette
+  g.strokeStyle = '#254f3d'; g.lineWidth = 0.06;
+  for (const [fx, fy] of [[-0.44, 0.86], [0.46, 0.82], [-0.04, 1.14]]) {
+    g.beginPath(); g.moveTo(fx * 0.25, 0.28); g.quadraticCurveTo(fx * 0.65, fy * 0.65, fx, fy); g.stroke();
+  }
+  // 3 Storybook 5-petal winter blossoms (creamy white & soft rose blush + warm gold centers)
+  for (const [fx, fy, r, petalCol] of [
+    [-0.44, 0.86, 0.24, '#fff8ef'],
+    [0.46, 0.82, 0.23, '#fde2e6'],
+    [-0.04, 1.14, 0.28, '#fffaf2'],
+  ]) {
+    for (let i = 0; i < 5; i++) {
+      const a = (i / 5) * Math.PI * 2 - Math.PI / 2;
+      g.fillStyle = petalCol;
+      g.beginPath(); g.ellipse(fx + Math.cos(a) * r * 0.62, fy + Math.sin(a) * r * 0.62, r * 0.48, r * 0.44, a, 0, Math.PI * 2); g.fill();
+      ink(0.022); g.stroke();
+    }
+    g.fillStyle = C.goldHi; g.beginPath(); g.arc(fx, fy, r * 0.34, 0, Math.PI * 2); g.fill(); ink(0.02); g.stroke();
+  }
+  // Little holly-berry buds at base
+  g.fillStyle = C.berryHi;
+  for (const [bx, by] of [[-0.18, 0.34], [0.2, 0.36], [0.02, 0.24]]) {
+    g.beginPath(); g.arc(bx, by, 0.08, 0, Math.PI * 2); g.fill(); ink(0.02); g.stroke();
+  }
+}, { w: 1.9, h: 1.65, res: 76, name: 'winter-blossom' });
+
+// Frosted Holly & Berry Shrub (冬青红果丛)
+const hollyPiece = P2.drawnPiece((g) => {
+  const ink = (lw = 0.03) => { g.strokeStyle = C.ink; g.lineWidth = lw; g.lineJoin = 'round'; };
+  // Layered spiky holly foliage fan
+  const leaves = [
+    [-0.74, 0.46, 0.48, 0.26, 0.32, '#1f5343'],
+    [0.74, 0.46, 0.48, 0.26, -0.32, '#1d4d3e'],
+    [-0.5, 0.86, 0.48, 0.28, 0.68, '#296c54'],
+    [0.52, 0.84, 0.48, 0.28, -0.68, '#27664f'],
+    [-0.18, 1.08, 0.44, 0.28, 1.12, '#347d60'],
+    [0.2, 1.08, 0.44, 0.28, -1.12, '#31765b'],
+    [0.0, 0.62, 0.56, 0.4, 0, '#2a6b52'],
+  ];
+  for (const [lx, ly, rx, ry, rot, col] of leaves) {
+    g.save(); g.translate(lx, ly); g.rotate(rot);
+    g.fillStyle = col;
+    g.beginPath(); g.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2); g.fill(); ink(0.028); g.stroke();
+    g.strokeStyle = 'rgba(205, 240, 220, 0.35)'; g.lineWidth = 0.025;
+    g.beginPath(); g.moveTo(-rx * 0.65, 0); g.lineTo(rx * 0.65, 0); g.stroke();
+    g.restore();
+  }
+  // Soft snow cap on the top holly leaves
+  g.fillStyle = C.snowPure;
+  D.ell(g, 0, 1.16, 0.34, 0.14); D.ell(g, -0.44, 0.9, 0.22, 0.1); D.ell(g, 0.46, 0.88, 0.22, 0.1);
+  // Plump glossy crimson holly berry clusters
+  for (const [bx, by] of [[-0.24, 0.72], [-0.1, 0.64], [-0.18, 0.54], [0.24, 0.68], [0.34, 0.58], [0.16, 0.56], [0.02, 0.86]]) {
+    g.fillStyle = C.berryHi; g.beginPath(); g.arc(bx, by, 0.095, 0, Math.PI * 2); g.fill(); ink(0.022); g.stroke();
+    g.fillStyle = '#ffd6d6'; g.beginPath(); g.arc(bx - 0.03, by + 0.03, 0.026, 0, Math.PI * 2); g.fill();
+  }
+}, { w: 2.75, h: 1.85, res: 76, name: 'holly-shrub' });
+
 // Shared printed templates
 const PINE_PTS = tallPineOutline(8.6, 3.6);
+const SHORT_PINE_PTS = tallPineOutline(5.5, 3.15);
 const PINE_MATS = [
   H.printed(PINE_PTS, paintWinterPine(C.pineA, true), { res: 0.85, cross: true }),
   H.printed(PINE_PTS, paintWinterPine(C.pineB, true), { res: 0.85, cross: true }),
   H.printed(PINE_PTS, paintWinterPine(C.pineC, false), { res: 0.85, cross: true }),
+];
+const SHORT_PINE_MATS = [
+  H.printed(SHORT_PINE_PTS, paintWinterPine(C.pineA, true), { res: 0.85, cross: true }),
+  H.printed(SHORT_PINE_PTS, paintWinterPine(C.pineB, false), { res: 0.85, cross: true }),
+];
+const BIRCH_PTS = roundTreeOutline(6.8, 4.1);
+const BIRCH_MATS = [
+  H.printed(BIRCH_PTS, paintWinterBirch({ foliageHi: '#efc067', foliageLo: '#c48138', birch: true, berries: C.berryHi }), { res: 0.85, cross: true }),
+  H.printed(BIRCH_PTS, paintWinterBirch({ foliageHi: '#94bda8', foliageLo: '#538271', birch: true, berries: C.berryHi }), { res: 0.85, cross: true }),
+  H.printed(BIRCH_PTS, paintWinterBirch({ foliageHi: '#e9ad86', foliageLo: '#b96d52', birch: false, berries: C.goldHi }), { res: 0.85, cross: true }),
 ];
 const GIANT_MUSH_PTS = giantMushPts(3.2, 3.15, 0.48);
 const BELL_MUSH_PTS = giantMushPts(2.6, 3.4, 0.52);
@@ -606,6 +793,9 @@ const MUSH_MATS = [
   { pts: GIANT_MUSH_PTS, cross: true, mat: H.printed(GIANT_MUSH_PTS, paintAliceMush({ cap: '#c42b28', capHi: '#e64d3d', spots: '#fff8e6', stemH: 0.48, snowTip: false }), { res: 0.9, cross: true }) },
 ];
 const BUSH_MATS = [H.printed(snowBushPts, paintSnowBush(C.pineA), { res: 0.8 }), H.printed(snowBushPts, paintSnowBush('#2f6454'), { res: 0.8 })];
+const FERN_MAT = H.printed(fernPiece[0], fernPiece[1], { res: 0.92 });
+const BLOSSOM_MAT = H.printed(blossomPiece[0], blossomPiece[1], { res: 0.92 });
+const HOLLY_MAT = H.printed(hollyPiece[0], hollyPiece[1], { res: 0.92 });
 const FENCE_MAT = H.printed(fencePts, paintFence, { res: 0.85 });
 const catPartyPiece = makeCatBench(true);
 const CAT_MAT = H.printed(catPartyPiece[0], catPartyPiece[1], { res: 1.0 });
@@ -878,6 +1068,15 @@ function putPine(x, z, bag, scale = 1, idx = 0) {
   if (idx % 3 !== 2) H.glowing(h.group);
   bag.push(h);
 }
+function putShortPine(x, z, bag, scale = 0.78, idx = 0) {
+  const h = H.popup(SHORT_PINE_PTS, null, { materials: SHORT_PINE_MATS[idx % SHORT_PINE_MATS.length], x, z, cross: true, scale, sway: 0.26 });
+  if (idx % 2 === 0) H.glowing(h.group);
+  bag.push(h);
+}
+function putBirch(x, z, bag, idx = 0, scale = 0.85) {
+  const h = H.popup(BIRCH_PTS, null, { materials: BIRCH_MATS[idx % BIRCH_MATS.length], x, z, cross: true, scale, sway: 0.24 });
+  bag.push(h);
+}
 function putMush(x, z, bag, kind = 0, scale = 1) {
   const spec = MUSH_MATS[kind % MUSH_MATS.length];
   const h = H.popup(spec.pts, null, { materials: spec.mat, x, z, cross: spec.cross, scale, sway: 0.14 });
@@ -885,6 +1084,9 @@ function putMush(x, z, bag, kind = 0, scale = 1) {
   bag.push(h);
 }
 function putBush(x, z, bag, idx = 0, scale = 1) { bag.push(H.popup(snowBushPts, null, { materials: BUSH_MATS[idx % BUSH_MATS.length], x, z, scale, sway: 0.28 })); }
+function putFern(x, z, bag, scale = 0.82, yaw = 0) { bag.push(H.popup(fernPiece[0], null, { materials: FERN_MAT, x, z, scale, yaw, sway: 0.3 })); }
+function putBlossom(x, z, bag, scale = 0.78, yaw = 0) { bag.push(H.popup(blossomPiece[0], null, { materials: BLOSSOM_MAT, x, z, scale, yaw, sway: 0.26 })); }
+function putHolly(x, z, bag, scale = 0.85, yaw = 0) { bag.push(H.popup(hollyPiece[0], null, { materials: HOLLY_MAT, x, z, scale, yaw, sway: 0.24 })); }
 function putAnimal(x, z, bag, piece, mat, scale = 1, yaw = 0) { bag.push(H.popup(piece[0], null, { materials: mat, x, z, scale, yaw, sway: 0.08 })); }
 function putFence(x, z, bag, yaw = 0, scale = 1) { bag.push(H.popup(fencePts, null, { materials: FENCE_MAT, x, z, yaw, scale })); }
 
@@ -896,26 +1098,39 @@ function putSnowHill(x, z, bag, scale = 1) {
   bag.push(H.popup(hillPts, null, { materials: hillMatA, x: x + 0.5, z, scale: scale * 0.88 }));
 }
 
-// ACT I — Quiet Winter Pine Forest (z = 29 .. 9) — visible immediately on the suspenseful Gate cover!
-[[-4.8, 25.5], [5.0, 25.0], [-5.2, 19.5], [5.4, 19.0], [-5.0, 13.5], [5.2, 13.0], [-6.5, 29.0], [6.5, 28.5]].forEach(([dx, z], i) => {
-  putPine(pathX(z) + dx, z, act1Forest, between(0.86, 1.08), i);
-  if (i % 2 === 0) putBush(pathX(z) + dx * 0.65, z + 1.2, act1Forest, i, 0.85);
-});
-putMush(pathX(20.2) - 3.0, 20.2, act1Forest, 0, 1.18); // Classic red spotted mushroom right in the opening frame!
+// ACT I — Breathable, Staggered Winter Woodland (z = 29 .. 9) — fewer pines, strongly varied heights & rich winter flora!
+putPine(pathX(28.5) - 6.6, 28.5, act1Forest, 1.38, 0);        // Tall anchor pine left-back
+putShortPine(pathX(27.5) + 5.8, 27.5, act1Forest, 0.72, 1);   // Short plump spruce sapling right
+putBirch(pathX(22.2) + 4.5, 22.2, act1Forest, 0, 0.94);       // Warm golden winter birch right in opening!
+putBirch(pathX(16.4) - 5.1, 16.4, act1Forest, 1, 0.78);       // Frosted sage winter birch left-mid!
+putShortPine(pathX(14.0) + 4.7, 14.0, act1Forest, 0.64, 0);   // Cute short spruce sapling
+putPine(pathX(11.6) - 6.4, 11.6, act1Forest, 1.32, 2);        // Towering pine framing depth
+putMush(pathX(20.2) - 3.0, 20.2, act1Forest, 0, 1.18);        // Classic red spotted mushroom right in the opening frame!
 putMush(pathX(19.0) - 1.9, 19.0, act1Forest, 4, 0.68);
+putFern(pathX(21.4) - 2.35, 21.4, act1Forest, 0.88, 0.14);    // Frosted winter fern right beside the opening trail!
+putBlossom(pathX(22.8) + 2.25, 22.8, act1Forest, 0.82, -0.1); // Creamy winter hellebore blossoms on right!
+putHolly(pathX(18.2) + 2.45, 18.2, act1Forest, 0.86, -0.08);  // Red-berry holly shrub
+putFern(pathX(15.3) - 2.25, 15.3, act1Forest, 0.78, 0.18);
+putBlossom(pathX(13.2) + 2.2, 13.2, act1Forest, 0.76, -0.14);
 putMush(pathX(16.8) + 2.9, 16.8, act1Forest, 1, 0.92);
 putAnimal(pathX(14.5) - 2.6, 14.5, act1Forest, stumpPiece, STUMP_MAT, 0.98, 0.08);
 putFence(pathX(12.2) + 3.0, 12.2, act1Forest, -0.22, 0.95);
 putSnowHill(-13, 18, act1Forest, 0.95);
 putSnowHill(13.5, 16, act1Forest, 0.95);
 
-// ACT II — Chasing the Butterfly through Giant Alice Mushrooms + Foreshadowing Peeks + Giant Mushroom Archway! (z = 8 .. -18)
-[[-5.0, 6.5], [5.2, 6.0], [-5.4, 0.5], [5.5, 0.0], [-5.2, -5.5], [5.4, -6.0], [-5.4, -12.0], [5.6, -12.5]].forEach(([dx, z], i) => {
-  putPine(pathX(z) + dx, z, act2Forest, between(0.88, 1.1), i + 1);
-  if (i % 2 === 1) putBush(pathX(z) + dx * 0.66, z + 1.3, act2Forest, i, 0.88);
-});
-putMush(pathX(5.8) - 3.2, 5.8, act2Forest, 0, 1.52);  // GIANT red spotted Alice mushroom!
+// ACT II — Chasing the Butterfly through Giant Alice Mushrooms + Mixed Winter Flora + Archway! (z = 8 .. -18)
+putBirch(pathX(6.4) + 5.2, 6.4, act2Forest, 2, 0.98);         // Frosted russet-amber storybook tree
+putShortPine(pathX(5.2) - 5.2, 5.2, act2Forest, 0.66, 0);     // Low sapling contrasting with giant red mushroom
+putPine(pathX(-0.5) + 5.8, -0.5, act2Forest, 1.36, 1);        // Towering pine
+putBirch(pathX(-6.2) - 5.1, -6.2, act2Forest, 0, 0.86);       // Golden winter birch
+putShortPine(pathX(-11.8) + 5.4, -11.8, act2Forest, 0.7, 1);  // Young spruce
+putMush(pathX(5.8) - 3.2, 5.8, act2Forest, 0, 1.52);          // GIANT red spotted Alice mushroom!
 putMush(pathX(4.2) - 1.9, 4.2, act2Forest, 2, 0.8);
+putFern(pathX(4.9) - 2.5, 4.9, act2Forest, 0.92, 0.12);
+putBlossom(pathX(1.2) + 2.35, 1.2, act2Forest, 0.84, -0.12);
+putHolly(pathX(-3.2) - 2.4, -3.2, act2Forest, 0.9, 0.1);
+putFern(pathX(-8.6) + 2.35, -8.6, act2Forest, 0.86, -0.15);
+putBlossom(pathX(-13.1) - 2.35, -13.1, act2Forest, 0.8, 0.12);
 // Subtle foreshadowing: a sly fox peeking near z = 2.5 and a fawn glancing from behind pines near z = -8!
 putAnimal(pathX(2.5) + 3.6, 2.5, act2Forest, foxPiece, FOX_MAT, 0.85, -0.35);
 putMush(pathX(-1.5) + 3.2, -1.5, act2Forest, 1, 1.25); // Warm glowing honey lantern mushroom
@@ -928,41 +1143,87 @@ putFence(pathX(-13.8) + 3.1, -13.8, act2Forest, -0.2, 0.92);
 // THE SECRET MUSHROOM & PINE ARCHWAY THRESHOLD at z = ARCH_Z (-18)!
 putMush(pathX(ARCH_Z) - 3.8, ARCH_Z, act2Forest, 0, 1.88); // Mega left crimson archway mushroom!
 putMush(pathX(ARCH_Z) + 3.8, ARCH_Z, act2Forest, 4, 1.85); // Mega right crimson archway mushroom!
-putPine(pathX(ARCH_Z) - 5.8, ARCH_Z - 0.6, act2Forest, 1.15, 1);
-putPine(pathX(ARCH_Z) + 5.8, ARCH_Z - 0.6, act2Forest, 1.15, 1);
+putPine(pathX(ARCH_Z) - 5.9, ARCH_Z - 0.6, act2Forest, 1.34, 1); // Tall left sentinel
+putPine(pathX(ARCH_Z) + 5.7, ARCH_Z - 0.6, act2Forest, 0.88, 0); // Shorter staggered right sentinel
+putFern(pathX(ARCH_Z) - 2.6, ARCH_Z + 1.1, act2Forest, 0.95, 0.16);
+putHolly(pathX(ARCH_Z) + 2.65, ARCH_Z + 1.0, act2Forest, 0.92, -0.16);
 H.lamp(pathX(ARCH_Z), 4.5, ARCH_Z - 3.2, 1.35, 18); // Golden glow beckoning through the mushroom archway!
 
-// Layered trail edges: stagger trunks, small details and warm pools of light.
-for (const side of [-1,1]) {
-  for(let i=0; i<11; i++){
-    const z=27-i*4.15+side*.7, bag=z>5?act1Forest:act2Forest;
-    const at=(d)=>pathX(z)+side*d;
-    putPine(at(between(3.25,4.1)),z,bag,between(.7,1.23),i+3);
-    putPine(at(between(6.2,7.8)),z-1.5,bag,between(1,1.48),i);
-    putBush(at(2.32),z+.78,bag,i,between(.54,.81));
-    if(i%3===0) putFence(at(2.5),z-1.4,bag,-side*1.22,.83);
-    if(i%3===1) putAnimal(at(2.36),z-1.35,bag,stumpPiece,STUMP_MAT,.86);
-    if(i%3===2) putMush(at(2.6),z-1.2,bag,i%5,.84);
-    if(i%2===0) express.lantern(at(1.82),z-.45);
+// Layered, airy trail edges: ~1/3 fewer pines overall, dramatic short/medium/tall rhythm & varied winter plants!
+const innerRhythm = [
+  { kind: 'short', s: 0.62 }, // i=0: cute low spruce near start
+  { kind: 'birch', s: 0.84 }, // i=1: golden/sage winter birch
+  { kind: 'tall',  s: 1.18 }, // i=2: tall pine accent
+  { kind: 'open',  s: 0.0  }, // i=3: breathable sky window!
+  { kind: 'short', s: 0.72 }, // i=4: young spruce
+  { kind: 'birch', s: 0.92 }, // i=5: storybook round tree
+  { kind: 'open',  s: 0.0  }, // i=6: breathable opening
+  { kind: 'mid',   s: 0.86 }, // i=7: mid pine
+  { kind: 'short', s: 0.58 }, // i=8: low sapling
+  { kind: 'birch', s: 0.76 }, // i=9: winter birch
+  { kind: 'tall',  s: 1.24 }, // i=10: tall pine framing archway approach
+];
+const outerScales = [1.38, 0.68, 0, 1.44, 0.74, 1.16, 0, 1.46, 0.64, 1.22, 0.82];
+for (const side of [-1, 1]) {
+  for (let i = 0; i < 11; i++) {
+    const z = 27 - i * 4.15 + side * 0.7, bag = z > 5 ? act1Forest : act2Forest;
+    const at = (d) => pathX(z) + side * d;
+    const slot = innerRhythm[(i + (side > 0 ? 3 : 0)) % innerRhythm.length];
+    if (slot.kind === 'short') putShortPine(at(between(3.4, 4.35)), z, bag, slot.s * between(0.92, 1.08), i + (side > 0 ? 1 : 0));
+    else if (slot.kind === 'mid' || slot.kind === 'tall') putPine(at(between(3.65, 4.65)), z, bag, slot.s * between(0.93, 1.07), i + 3);
+    else if (slot.kind === 'birch') putBirch(at(between(3.85, 4.9)), z, bag, i + (side > 0 ? 1 : 0), slot.s * between(0.92, 1.08));
+
+    const outS = outerScales[(i + (side > 0 ? 4 : 0)) % outerScales.length];
+    if (outS > 0) {
+      if (outS < 0.78) putShortPine(at(between(6.1, 7.6)), z - 1.5, bag, outS * 1.08, i);
+      else putPine(at(between(6.3, 8.0)), z - 1.5, bag, outS * between(0.94, 1.06), i);
+    } else {
+      putBirch(at(between(6.2, 7.5)), z - 1.4, bag, i + 2, between(0.76, 1.08));
+    }
+
+    // Mix trail-edge undergrowth between ferns, winter blossoms, holly shrubs & snow bushes!
+    const plantKind = (i + (side > 0 ? 2 : 0)) % 4;
+    if (plantKind === 0) putFern(at(2.38), z + 0.72, bag, between(0.68, 0.94), side * 0.14);
+    else if (plantKind === 1) putBlossom(at(2.26), z + 0.78, bag, between(0.68, 0.88), -side * 0.12);
+    else if (plantKind === 2) putHolly(at(2.42), z + 0.76, bag, between(0.7, 0.92), side * 0.1);
+    else putBush(at(2.34), z + 0.78, bag, i, between(0.54, 0.78));
+
+    if (i % 3 === 0) putFence(at(2.5), z - 1.4, bag, -side * 1.22, 0.83);
+    if (i % 3 === 1) putAnimal(at(2.36), z - 1.35, bag, stumpPiece, STUMP_MAT, 0.86);
+    if (i % 3 === 2) putMush(at(2.6), z - 1.2, bag, i % 5, 0.84);
+    if (i % 2 === 0) express.lantern(at(1.82), z - 0.45);
   }
-  for(const z of [20,8,-8]) {
-    const depth=z-side*1.7;
-    putCabin(pathX(depth)+side*4.05,depth,-side*.42,'#9b4a29',C.berry,act1Forest);
+  for (const z of [20, 8, -8]) {
+    const depth = z - side * 1.7;
+    putCabin(pathX(depth) + side * 4.15, depth, -side * 0.42, '#9b4a29', C.berry, act1Forest);
   }
-  for(const z of [-26,-32,-38,-44]) putPine(CLR_X+side*7.4,z,cakeWorldDeco,1.18,1);
-  for(let i=0;i<4;i++){
-    putPine(CLR_X+side*(2.6+i*1.7),-45-i%2*3,cakeWorldDeco,1.12+i*.09,i);
+  // Staggered heights around the blooming cake clearing too
+  const cakeScales = [1.34, 0.72, 1.06, 0.64];
+  [-26, -32, -38, -44].forEach((z, idx) => {
+    const s = cakeScales[(idx + (side > 0 ? 1 : 0)) % cakeScales.length];
+    if (s < 0.78) putShortPine(CLR_X + side * 7.4, z, cakeWorldDeco, s + 0.08, idx);
+    else putPine(CLR_X + side * 7.4, z, cakeWorldDeco, s, idx + 1);
+  });
+  for (let i = 0; i < 4; i++) {
+    if (i === 1) putBirch(CLR_X + side * (2.8 + i * 1.7), -45 - (i % 2) * 3, cakeWorldDeco, side > 0 ? 0 : 1, 0.88);
+    else if (i === 0) putShortPine(CLR_X + side * (2.6 + i * 1.7), -45 - (i % 2) * 3, cakeWorldDeco, 0.74, i);
+    else putPine(CLR_X + side * (2.6 + i * 1.7), -45 - (i % 2) * 3, cakeWorldDeco, [0.74, 1.0, 1.38, 0.84][i], i);
   }
-  putCabin(CLR_X+side*4.8,-40,-side*.28,'#b55334',C.berry,cakeWorldDeco);
-  putMush(CLR_X+side*5.9,-31,cakeWorldDeco,side<0?4:1,.93);
-  putBush(CLR_X+side*5.25,-29.6,cakeWorldDeco,0,.8);
-  putSnowHill(CLR_X+side*6,-54,cakeWorldDeco,1.7);
+  putCabin(CLR_X + side * 4.8, -40, -side * 0.28, '#b55334', C.berry, cakeWorldDeco);
+  putMush(CLR_X + side * 5.9, -31, cakeWorldDeco, side < 0 ? 4 : 1, 0.93);
+  putHolly(CLR_X + side * 5.25, -29.6, cakeWorldDeco, 0.84, side * 0.12);
+  putBlossom(CLR_X + side * 4.55, -28.2, cakeWorldDeco, 0.78, -side * 0.1);
+  putSnowHill(CLR_X + side * 6, -54, cakeWorldDeco, 1.7);
 }
 const villageProps=[];
+const villageScales = [0.68, 1.24, 0.82, 1.34, 0.72, 1.08];
 for (const side of [-1,1]) {
   for(let i=0;i<6;i++){
-    putPine(CLR_X+side*(5.2+i%2*1.95),-51-i*2.9,villageProps,.72+i*.09,i);
-    putBush(CLR_X+side*4.5,-51-i*2.5,villageProps,i,.68);
+    const s = villageScales[(i + (side > 0 ? 2 : 0)) % villageScales.length];
+    if (s < 0.76) putShortPine(CLR_X+side*(5.2+i%2*1.95),-51-i*2.9,villageProps,s+0.08,i);
+    else putPine(CLR_X+side*(5.2+i%2*1.95),-51-i*2.9,villageProps,s,i);
+    if (i % 2 === 0) putBush(CLR_X+side*4.5,-51-i*2.5,villageProps,i,.68);
+    else putFern(CLR_X+side*4.45,-51-i*2.5,villageProps,.78,side*.12);
   }
   putMush(CLR_X+side*4.45,-53,villageProps,side<0?0:1,.92);
   putCabin(CLR_X+side*4.7,-60,-side*.4,'#a6442c',C.berryDeep,villageProps);
