@@ -7,7 +7,7 @@
 //   Act IV (38-55 s) Surprise birthday party — tabby kitten (party hat), spotted fawn (red bow), red fox (gift), white rabbit (star) pop up around the cake,
 //                    tender felt-piano Happy Birthday variation, cute rounded cards 「蘑菇，生日快乐」 & 「一切顺遂」
 // STOCK warm ivory cardstock #f5f2eb; 60 FPS phone-first shared templates & soft dynamic DOF eye-guiding
-import { village } from './village.js?v=4';
+import { village } from './village.js?v=5';
 import * as P2 from 'papercraft/lib/paperkit-2d.js';
 import { makeCard, prismFold, boxFold } from 'papercraft/lib/paperkit-3d.js';
 import { createLife } from 'papercraft/lib/paper-life.js';
@@ -107,34 +107,34 @@ const SCORE = {
   ],
 };
 
-// Base mood starts as soft mossy woodland meadow (matching reference); warms into candlelit Cake World at t=24..31 s!
+// Base mood starts as soft mossy woodland meadow (matching reference); calibrated to xikhar/papercraft matte paper & macro tilt-shift lens!
 const MOODS = {
   winterForest: {
-    key: '#fff6e4', ki: 2.25, dir: [-0.74, 0.94, 0.54],
-    fill: '#c2d8bd', fi: 0.98,
-    sky: '#cfe0cb', skyG: '#6f8769', si: 0.78,
-    leak: '#5d7559', wrap: 0.35, glow: 1.5, lamp: 5.0,
+    key: '#fff4de', ki: 2.05, dir: [-0.74, 0.94, 0.54],
+    fill: '#bdd3b6', fi: 0.88,
+    sky: '#cadbc5', skyG: '#677f62', si: 0.72,
+    leak: '#5d7054', wrap: 0.34, glow: 1.25, lamp: 4.4,
     post: {
-      exposure: 1.0, contrast: 1.12, saturation: 1.12, greenDesat: 0.0,
-      tint: [1.0, 1.0, 0.99],
-      haze: '#c6d6c1', hazeStart: 30, hazeEnd: 94, hazeAmount: 0.44,
-      shadowTint: '#485d45', shadowLift: 0.03,
-      vignette: 0.1, vignetteColor: '#253324',
-      ao: 0.0, edgeLine: 0.25, edgeLineColor: '#2d221c',
+      exposure: 0.89, contrast: 1.15, saturation: 0.96, greenDesat: 0.04,
+      tint: [1.01, 0.995, 0.98],
+      haze: '#c4d3be', hazeStart: 32, hazeEnd: 96, hazeAmount: 0.4,
+      shadowTint: '#46583e', shadowLift: 0.025,
+      vignette: 0.11, vignetteColor: '#243021',
+      ao: 0.0, edgeLine: 0.25, edgeLineColor: '#2b2019',
     },
   },
 };
 
 const isPhone = Math.min(innerWidth, innerHeight) < 520;
 const H = createHarness({
-  ground: '#8fa983', stock: '#f5f2eb',
+  ground: '#8ea883', stock: '#f3efe4',
   bounds: { x0: -52, x1: 52, z0: -68, z1: 44 },
   view: { pitch: 45, dist: 28, target: [0, 1.9, START_Z - 1.5], fov: 26 },
   autoOpen: false, roam: true, crossTurn: 40, rotate: false,
   subject: [0, START_Z], focus: [0, 1.8, START_Z - 1.0],
   mood: 'winterForest', moods: MOODS,
-  light: { key: '#fff6e4', fill: '#c2d8bd', leak: '#5d7559', shadowExtent: 34 },
-  lens: { taps: isPhone ? 5 : 8, maxBlur: 1.8, focusBand: 0.32, ramp: 0.28, ao: 0.0, sharpen: 0.38 },
+  light: { key: '#fff4de', fill: '#bdd3b6', leak: '#5d7054', shadowExtent: 34 },
+  lens: { taps: isPhone ? 6 : 8, maxBlur: 6.2, focusBand: 0.36, ramp: 0.28, ao: 0.0, sharpen: 0.36 },
 });
 
 const rnd = P2.rng(1225);
@@ -905,34 +905,44 @@ function makeVelvetTexture(isTop = false) {
     }
   } else {
     const gr = g.createLinearGradient(0, 0, 0, 256);
-    gr.addColorStop(0, '#cae6a0');
-    gr.addColorStop(0.38, '#b0d87d');
-    gr.addColorStop(0.75, '#95c15f');
-    gr.addColorStop(1, '#79a446');
+    gr.addColorStop(0, '#c0dc94');
+    gr.addColorStop(0.36, '#a5cb72');
+    gr.addColorStop(0.72, '#86b050');
+    gr.addColorStop(1, '#638c36');
     g.fillStyle = gr;
     g.fillRect(0, 0, 256, 256);
+    // Subtle hand-printed papercraft botanical scallop & vertical crease motif so lobes read as printed velvet cardstock!
+    g.strokeStyle = 'rgba(72, 108, 36, 0.24)';
+    g.lineWidth = 3;
+    for (let x = 16; x < 256; x += 32) {
+      g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 256); g.stroke();
+    }
+    g.strokeStyle = 'rgba(236, 246, 206, 0.34)';
+    g.lineWidth = 4;
+    for (let row = 58; row <= 198; row += 70) {
+      g.beginPath();
+      for (let x = 0; x <= 256; x += 32) g.arc(x + 16, row, 16, Math.PI, 0, false);
+      g.stroke();
+    }
+    g.fillStyle = 'rgba(236, 212, 134, 0.45)';
+    for (let x = 16; x < 256; x += 32) {
+      g.beginPath(); g.arc(x, 128, 3.8, 0, Math.PI * 2); g.fill();
+    }
   }
-  // Fine powdery velvety mousse micro-flock grain
+  // Fine powdery velvety mousse & paper-fibre tooth grain (dead matte!)
   let s = isTop ? 913 : 427;
   const r = () => ((s = Math.imul(s, 1664525) + 1013904223 >>> 0) / 4294967296);
-  for (let i = 0; i < 18000; i++) {
-    g.fillStyle = r() > 0.5 ? 'rgba(244, 255, 224, 0.14)' : 'rgba(84, 122, 42, 0.12)';
-    g.fillRect(r() * 256, r() * 256, 1.5, 1.5);
+  for (let i = 0; i < 20000; i++) {
+    g.fillStyle = r() > 0.5 ? 'rgba(244, 252, 224, 0.16)' : 'rgba(66, 98, 32, 0.15)';
+    g.fillRect(r() * 256, r() * 256, 2.2, 1.4);
   }
   const tex = new T.CanvasTexture(c);
   tex.colorSpace = T.SRGBColorSpace;
   return tex;
 }
-const pistachioLobeMat = new T.MeshStandardMaterial({
-  map: makeVelvetTexture(false),
-  roughness: 0.96,
-  metalness: 0.0,
-});
-const pistachioTopMat = new T.MeshStandardMaterial({
-  map: makeVelvetTexture(true),
-  roughness: 0.96,
-  metalness: 0.0,
-});
+// Dead-matte Lambert materials (xikhar/papercraft Law 2: zero plastic specular sheen!)
+const pistachioLobeMat = new T.MeshLambertMaterial({ map: makeVelvetTexture(false) });
+const pistachioTopMat = new T.MeshLambertMaterial({ map: makeVelvetTexture(true) });
 
 // 6a) Chic Pearl-Ivory & Brushed-Gold Patisserie Cake Stand / Board (wide enough for all 8 plump pistachio lobes!)
 const paintPedestalWall = (P) => {
@@ -1021,13 +1031,13 @@ crownOrnamentGroup.scale.setScalar(0.001);
 crownParent.add(crownOrnamentGroup);
 
 const creamStrandMats = [
-  new T.MeshStandardMaterial({ color: '#f7efd8', roughness: 0.72, metalness: 0.02 }),
-  new T.MeshStandardMaterial({ color: '#ede0be', roughness: 0.76, metalness: 0.02 }),
-  new T.MeshStandardMaterial({ color: '#e3d1a8', roughness: 0.78, metalness: 0.02 }),
+  new T.MeshLambertMaterial({ color: '#f2e8ce' }),
+  new T.MeshLambertMaterial({ color: '#e6d8b4' }),
+  new T.MeshLambertMaterial({ color: '#d8c59b' }),
 ];
-const ivoryFlowerMat = new T.MeshStandardMaterial({ color: '#fff9e8', roughness: 0.62, metalness: 0.04 });
-const matteGoldMat = new T.MeshStandardMaterial({ color: '#f4c74e', roughness: 0.34, metalness: 0.48 });
-const pearlGoldMat = new T.MeshStandardMaterial({ color: '#ffd96b', roughness: 0.18, metalness: 0.78 });
+const ivoryFlowerMat = new T.MeshLambertMaterial({ color: '#f7efda' });
+const matteGoldMat = new T.MeshLambertMaterial({ color: '#e4b74c' });
+const pearlGoldMat = new T.MeshLambertMaterial({ color: '#ebb94a' });
 
 // 5 Interwoven braided cream-vine strands forming the organic twisted wreath resting flat on top of the cake!
 for (let s = 0; s < 5; s++) {
@@ -1140,13 +1150,182 @@ for (const [dx, dz, col, rib, yaw] of [[-4.8, 1.5, C.berryHi, C.goldHi, 0.3], [4
 }
 H.lamp(CLR_X, 5.4, CAKE_Z + 3.8, 1.6, 24);
 
-// ---- 7. Little Girl Rig (Starts at z = START_Z in the quiet winter forest!) ---------------------------------------
-const girlCard = makeCard(girlBackPiece[0], { paint: girlBackPiece[1], paper: H.paper, thickness: 0.08, edgeWidth: 0.055, pxPerUnit: 68, seed: 88, back: 'mirror' });
-girlCard.scale.setScalar(1.14);
+// ---- 7. True 10-Card 3D Striding Paper-Doll Little Girl (xikhar/papercraft Law 8: layered 3D paper model!) -------
 const girlRig = new H.THREE.Group();
 const girlHop = new H.THREE.Group();
-girlHop.add(girlCard);
 girlRig.add(girlHop);
+
+const gInk = (g, lw = 0.038) => { g.strokeStyle = C.ink; g.lineWidth = lw; g.lineJoin = 'round'; g.lineCap = 'round'; };
+
+// 7a) Left & Right Winter Boots on Hip Pivots (swing cleanly stride-by-stride!)
+const bootPiece = P2.drawnPiece((g) => {
+  g.fillStyle = '#4a261d'; D.rect(g, -0.14, 0.0, 0.28, 0.56, 0.08); gInk(g, 0.035); g.strokeRect(-0.14, 0.0, 0.28, 0.56);
+  g.fillStyle = '#f3e5c8'; D.rect(g, -0.15, 0.38, 0.3, 0.14, 0.04);
+}, { w: 0.5, h: 0.72, res: 76, name: 'girl-boot' });
+const bootMat = H.printed(bootPiece[0], bootPiece[1], { res: 1.0 });
+const leftLegPivot = new T.Group(), rightLegPivot = new T.Group();
+leftLegPivot.position.set(-0.22, 0.52, -0.02);
+rightLegPivot.position.set(0.22, 0.52, -0.02);
+for (const [piv, sd] of [[leftLegPivot, 81], [rightLegPivot, 82]]) {
+  const bCard = makeCard(bootPiece[0], { materials: bootMat, paper: H.paper, thickness: 0.065, edgeWidth: 0.035, seed: sd });
+  bCard.position.y = -0.52;
+  piv.add(bCard);
+  girlHop.add(piv);
+}
+
+// 7b) Flared Golden-Ochre Coat (Front/Back Card + Perpendicular 3D Profile Rib Card wholly behind!)
+const coatPiece = P2.drawnPiece((g) => {
+  g.fillStyle = '#e4ae3a';
+  g.beginPath(); g.moveTo(-0.46, 1.18); g.lineTo(0.46, 1.18); g.lineTo(0.68, 0.02); g.lineTo(-0.68, 0.02); g.closePath();
+  g.fill(); gInk(g, 0.04); g.stroke();
+  g.fillStyle = '#b92c38';
+  g.beginPath(); g.moveTo(-0.64, 0.16); g.lineTo(0.64, 0.16); g.lineTo(0.68, 0.02); g.lineTo(-0.68, 0.02); g.closePath(); g.fill();
+  g.fillStyle = '#f3d478';
+  for (const sx of [-0.4, -0.14, 0.14, 0.4]) D.ell(g, sx, 0.34, 0.055, 0.055);
+  // Cozy red scarf collar at top of coat
+  g.fillStyle = '#b92c38'; D.ell(g, 0, 1.14, 0.38, 0.12);
+}, { w: 1.65, h: 1.45, res: 80, name: 'girl-coat' });
+const coatCard = makeCard(coatPiece[0], { paint: coatPiece[1], paper: H.paper, thickness: 0.075, edgeWidth: 0.04, pxPerUnit: 72, seed: 83, back: 'mirror' });
+coatCard.position.set(0, 0.42, 0.0);
+girlHop.add(coatCard);
+
+const coatSidePiece = P2.drawnPiece((g) => {
+  g.fillStyle = '#c8912a';
+  g.beginPath(); g.moveTo(-0.24, 1.12); g.lineTo(0.24, 1.12); g.lineTo(0.38, 0.02); g.lineTo(-0.38, 0.02); g.closePath();
+  g.fill(); gInk(g, 0.036); g.stroke();
+  g.fillStyle = '#99222d'; g.fillRect(-0.36, 0.02, 0.72, 0.14);
+}, { w: 0.96, h: 1.32, res: 68, name: 'girl-coat-profile' });
+const coatSideCard = makeCard(coatSidePiece[0], { paint: coatSidePiece[1], paper: H.paper, thickness: 0.06, edgeWidth: 0.032, pxPerUnit: 64, seed: 84, back: 'mirror' });
+coatSideCard.rotation.y = Math.PI / 2;
+coatSideCard.position.set(0, 0.42, -0.34); // wholly behind frontal coat card (Law 8: zero clipping!)
+girlHop.add(coatSideCard);
+
+// 7c) Left & Right Sleeves + Crimson Mittens on Shoulder Pivots beside Coat (swing opposite legs!)
+const armPiece = P2.drawnPiece((g) => {
+  g.fillStyle = '#dfaa36'; D.ell(g, 0.16, 0.2, 0.23, 0.13); gInk(g, 0.035);
+  g.beginPath(); g.ellipse(0.16, 0.2, 0.23, 0.13, 0, 0, Math.PI * 2); g.stroke();
+  g.fillStyle = '#b92c38'; D.ell(g, 0.34, 0.14, 0.12, 0.11);
+}, { w: 1.18, h: 0.56, res: 76, name: 'girl-arm' });
+const armMat = H.printed(armPiece[0], armPiece[1], { res: 1.0 });
+const leftArmPivot = new T.Group(), rightArmPivot = new T.Group();
+leftArmPivot.position.set(-0.46, 1.36, 0.02);
+rightArmPivot.position.set(0.46, 1.36, 0.02);
+const rArmCard = makeCard(armPiece[0], { materials: armMat, paper: H.paper, thickness: 0.055, edgeWidth: 0.03, seed: 85 });
+rArmCard.position.set(0.02, -0.2, 0);
+rightArmPivot.add(rArmCard);
+const lArmCard = makeCard(armPiece[0], { materials: armMat, paper: H.paper, thickness: 0.055, edgeWidth: 0.03, seed: 86 });
+lArmCard.scale.x = -1;
+lArmCard.position.set(-0.02, -0.2, 0);
+leftArmPivot.add(lArmCard);
+girlHop.add(leftArmPivot, rightArmPivot);
+
+// 7d) Layered Head + Wavy Chestnut Hair + 3D Horizontal Hat Brim Disc + Raised Red Winter Hat & Pom-Pom!
+const headPiece = P2.drawnPiece((g) => {
+  g.fillStyle = '#5a2e1c';
+  g.beginPath();
+  g.moveTo(-0.48, 0.72); g.quadraticCurveTo(-0.56, 0.34, -0.4, 0.08);
+  g.quadraticCurveTo(0, 0.0, 0.4, 0.08); g.quadraticCurveTo(0.56, 0.34, 0.48, 0.72);
+  g.closePath(); g.fill(); gInk(g, 0.04); g.stroke();
+  g.strokeStyle = '#8b5336'; g.lineWidth = 0.032;
+  g.beginPath();
+  g.moveTo(-0.32, 0.62); g.quadraticCurveTo(-0.36, 0.38, -0.26, 0.22);
+  g.moveTo(0.32, 0.62); g.quadraticCurveTo(0.36, 0.38, 0.26, 0.22);
+  g.stroke();
+}, { w: 1.38, h: 0.92, res: 80, name: 'girl-head' });
+const headCard = makeCard(headPiece[0], { paint: headPiece[1], paper: H.paper, thickness: 0.07, edgeWidth: 0.038, pxPerUnit: 76, seed: 87, back: 'mirror' });
+headCard.position.set(0, 1.48, 0.01);
+girlHop.add(headCard);
+
+// Real 3D printed-cardstock circular hat brim disc (woven ochre rings + sepia cut-edge outline, zero flat CG look!)
+const hatBrimTex = (() => {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+  const g = c.getContext('2d');
+  const gr = g.createRadialGradient(110, 108, 12, 128, 128, 126);
+  gr.addColorStop(0, '#efd078'); gr.addColorStop(0.65, '#dfa53a'); gr.addColorStop(1, '#b87d22');
+  g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
+  g.strokeStyle = 'rgba(72, 42, 18, 0.35)'; g.lineWidth = 3;
+  for (const r of [56, 82, 106]) { g.beginPath(); g.arc(128, 128, r, 0, Math.PI * 2); g.stroke(); }
+  // Crisp hand-cut dark sepia ink outline & paper tooth grain
+  g.strokeStyle = '#382012'; g.lineWidth = 9;
+  g.beginPath(); g.arc(128, 128, 122, 0, Math.PI * 2); g.stroke();
+  let s = 517; const rn = () => ((s = Math.imul(s, 1664525) + 1013904223 >>> 0) / 4294967296);
+  for (let i = 0; i < 4500; i++) {
+    g.fillStyle = rn() > 0.5 ? 'rgba(255,248,224,0.16)' : 'rgba(62,38,14,0.12)';
+    g.fillRect(rn() * 256, rn() * 256, 2, 1.5);
+  }
+  const tex = new T.CanvasTexture(c); tex.colorSpace = T.SRGBColorSpace;
+  return tex;
+})();
+const hatBrim = new T.Mesh(
+  new T.CylinderGeometry(0.72, 0.74, 0.055, 24),
+  [
+    new T.MeshLambertMaterial({ color: '#4c2c16' }), // crisp sepia cut edge around cylinder rim
+    new T.MeshLambertMaterial({ map: hatBrimTex }),
+    new T.MeshLambertMaterial({ map: hatBrimTex }),
+  ]
+);
+hatBrim.position.set(0, 2.23, -0.02);
+hatBrim.castShadow = true;
+girlHop.add(hatBrim);
+
+const hatCrownPiece = P2.drawnPiece((g) => {
+  g.fillStyle = '#c8343d'; g.beginPath(); g.arc(0, 0.06, 0.5, 0, Math.PI); g.closePath(); g.fill(); gInk(g, 0.04); g.stroke();
+  g.fillStyle = '#f4ebd4'; D.rect(g, -0.49, 0.02, 0.98, 0.12, 0.04);
+  g.fillStyle = '#f3d478'; D.ell(g, -0.14, 0.08, 0.12, 0.075); D.ell(g, 0.14, 0.08, 0.12, 0.075); D.ell(g, 0, 0.08, 0.065, 0.065);
+  g.fillStyle = '#f8f2e4'; D.ell(g, 0, 0.58, 0.16, 0.15);
+  gInk(g, 0.034); g.beginPath(); g.ellipse(0, 0.58, 0.16, 0.15, 0, 0, Math.PI * 2); g.stroke();
+}, { w: 1.28, h: 0.92, res: 80, name: 'girl-hat-crown' });
+const hatCrownCard = makeCard(hatCrownPiece[0], { paint: hatCrownPiece[1], paper: H.paper, thickness: 0.07, edgeWidth: 0.038, pxPerUnit: 80, seed: 88, back: 'mirror' });
+hatCrownCard.position.set(0, 2.23, 0.03);
+girlHop.add(hatCrownCard);
+
+// 7e) Raised 3D Overflowing Wicker Basket Layer + Separate Raised Treasures Layer on her Back (z = +0.16 & +0.27)!
+const basketTreasuresPiece = P2.drawnPiece((g) => {
+  // Pinecone, honey teddy bear, red spotted mushroom & teal wrapped gift peeking out of basket
+  g.fillStyle = '#6d4123'; D.ell(g, -0.32, 0.36, 0.16, 0.22);
+  g.strokeStyle = '#3d2211'; g.lineWidth = 0.026;
+  g.beginPath(); g.moveTo(-0.42, 0.32); g.lineTo(-0.22, 0.42); g.moveTo(-0.42, 0.42); g.lineTo(-0.22, 0.32); g.stroke();
+  g.fillStyle = '#c48342';
+  D.ell(g, 0.18, 0.54, 0.075, 0.075); D.ell(g, 0.36, 0.54, 0.075, 0.075); D.ell(g, 0.27, 0.41, 0.15, 0.14);
+  g.fillStyle = '#f3d8ae'; D.ell(g, 0.27, 0.37, 0.075, 0.055);
+  g.fillStyle = C.ink; D.ell(g, 0.22, 0.44, 0.024, 0.024); D.ell(g, 0.32, 0.44, 0.024, 0.024);
+  g.fillStyle = C.tealHi; D.rect(g, 0.34, 0.2, 0.17, 0.17, 0.03);
+  g.fillStyle = C.goldHi; D.rect(g, 0.405, 0.2, 0.04, 0.17, 0.01);
+  g.fillStyle = C.cream; D.rect(g, -0.09, 0.2, 0.12, 0.18, 0.03);
+  g.fillStyle = '#c8343d'; g.beginPath(); g.arc(-0.03, 0.37, 0.19, 0, Math.PI); g.closePath(); g.fill(); gInk(g, 0.03); g.stroke();
+  g.fillStyle = '#f8f2e4'; D.ell(g, -0.1, 0.44, 0.042, 0.038); D.ell(g, 0.04, 0.47, 0.038, 0.035);
+}, { w: 1.25, h: 0.78, res: 84, name: 'girl-basket-treasures' });
+const basketTreasuresCard = makeCard(basketTreasuresPiece[0], { paint: basketTreasuresPiece[1], paper: H.paper, thickness: 0.055, edgeWidth: 0.03, pxPerUnit: 84, seed: 89 });
+basketTreasuresCard.position.set(0, 1.26, 0.14);
+girlHop.add(basketTreasuresCard);
+
+const basketPiece = P2.drawnPiece((g) => {
+  g.fillStyle = C.wicker;
+  g.beginPath();
+  g.moveTo(-0.5, 0.72); g.lineTo(0.5, 0.72);
+  g.quadraticCurveTo(0.46, 0.08, 0.3, 0.04); g.lineTo(-0.3, 0.04);
+  g.quadraticCurveTo(-0.46, 0.08, -0.5, 0.72);
+  g.closePath(); g.fill(); gInk(g, 0.04); g.stroke();
+  g.strokeStyle = C.wickerDeep; g.lineWidth = 0.035;
+  for (const wy of [0.18, 0.34, 0.5, 0.64]) { g.beginPath(); g.moveTo(-0.44, wy); g.lineTo(0.44, wy); g.stroke(); }
+  for (const wx of [-0.3, -0.15, 0, 0.15, 0.3]) { g.beginPath(); g.moveTo(wx, 0.08); g.lineTo(wx * 1.15, 0.68); g.stroke(); }
+  g.fillStyle = '#cf9a5a'; D.rect(g, -0.54, 0.66, 1.08, 0.13, 0.06);
+  gInk(g, 0.034); g.beginPath(); g.roundRect(-0.54, 0.66, 1.08, 0.13, 0.06); g.stroke();
+}, { w: 1.32, h: 0.94, res: 84, name: 'girl-wicker-basket' });
+const basketCard = makeCard(basketPiece[0], { paint: basketPiece[1], paper: H.paper, thickness: 0.075, edgeWidth: 0.038, pxPerUnit: 84, seed: 90 });
+basketCard.position.set(0, 0.82, 0.24); // raised cleanly in front of coat & treasures for true 3D depth!
+girlHop.add(basketCard);
+
+// Grounded warm contact shadow pool beneath the little girl's boots
+const girlShadow = new T.Mesh(
+  new T.CircleGeometry(0.76, 20),
+  new T.MeshBasicMaterial({ color: '#3b482e', transparent: true, opacity: 0.26, depthWrite: false })
+);
+girlShadow.rotation.x = -Math.PI / 2;
+girlShadow.position.y = 0.015;
+girlRig.add(girlShadow);
+
+girlHop.scale.setScalar(1.14);
 const girlH = H.popup(null, null, { node: girlRig, height: 3.6, x: pathX(START_Z), z: START_Z, yaw: 0, level: true });
 
 // ---- 8. Cozy Snow-Roofed Timber Winter Cabin & World Population ---------------------------------------------------
@@ -1346,6 +1525,15 @@ for (const side of [-1, 1]) {
   putMush(CLR_X + side * 5.9, -31, cakeWorldDeco, side < 0 ? 4 : 1, 0.93);
   putHolly(CLR_X + side * 5.25, -29.6, cakeWorldDeco, 0.84, side * 0.12);
   putBlossom(CLR_X + side * 4.55, -28.2, cakeWorldDeco, 0.78, -side * 0.1);
+  // Foreground cake-clearing framing clusters (Law 6 & 8: packs sharp band & frames bottom edge cleanly!)
+  putFern(CLR_X + side * 3.85, -22.2, cakeWorldDeco, 1.05, side * 0.16);
+  putMushCluster(CLR_X + side * 2.95, -23.4, cakeWorldDeco, 0.96, -side * 0.12);
+  putBlossom(CLR_X + side * 4.65, -24.8, cakeWorldDeco, 0.92, side * 0.1);
+  putBush(CLR_X + side * 3.2, -19.8, cakeWorldDeco, side < 0 ? 1 : 2, 0.82);
+  // Foreground opening meadow low-story botanicals (sells miniature tilt-shift framing at t=0..9s!)
+  putFern(pathX(29.5) + side * 2.6, 29.5, act1Forest, 1.02, side * 0.18);
+  putMushCluster(pathX(31.8) + side * 3.2, 31.8, act1Forest, 0.98, -side * 0.14);
+  putBlossom(pathX(27.8) + side * 3.6, 27.8, act1Forest, 0.88, side * 0.12);
   putSnowHill(CLR_X + side * 6, -54, cakeWorldDeco, 1.7);
 }
 const villageProps=[];
@@ -1763,8 +1951,11 @@ const cam = (t) => {
   const tgt = act1Tgt.map((v, i) => v * (1 - weave) + advTgt[i] * weave);
   const pos = act1Pos.map((v, i) => v * (1 - weave) + advPos[i] * weave);
   const dist = Math.hypot(...pos.map((v, i) => v - tgt[i]));
-  const focus = s < 8.5 ? [bs.x, bs.y, bs.z] : [gs.x, 2, gs.z];
-  return { tgt, pos, dist, yaw: 0, pitchDeg: 20, focus, focusBand: 0.95, maxBlur: 1.7 };
+  const focus = !filmOn ? [-2.6, 5.2, START_Z + 5.2] : (s < 8.5 ? [bs.x, bs.y, bs.z] : [gs.x, 2, gs.z]);
+  // Calibrated xikhar/papercraft tilt-shift macro lens (sharp subject band + soft miniature bokeh far & near!)
+  const focusBand = s >= 42.5 ? 0.36 : 0.34;
+  const maxBlur = s >= 42.5 ? 5.6 : 6.2;
+  return { tgt, pos, dist, yaw: 0, pitchDeg: 20, focus, focusBand, maxBlur };
 };
 
 const continuity = checkContinuity(cam, { duration: FILM, fps: 30, maxPosStep: 2.2, maxDistStep: 2.0 });
@@ -1772,10 +1963,21 @@ if (!continuity.ok) console.warn('camera path', continuity.issues);
 
 H.setCameraController((t, dt, ctx) => {
   const s = filmOn ? Math.min(FILM, Math.max(0, t)) : 0;
-  // 1) Update Little Girl
+  // 1) Update 10-Card 3D Striding Paper-Doll Little Girl (boots & arms swing naturally with stride!)
   const gs = girlState(t);
   girlH.group.position.set(gs.x, 0.03 + gs.y, gs.z);
-  girlHop.rotation.z = gs.rock;
+  girlHop.rotation.z = gs.rock * 0.72;
+  const walking = (s > 11.2 && s < 28.0) || (s > 31.0 && s < 38.0);
+  const stridePhase = s * 7.6;
+  const strideAmp = walking ? 0.34 : 0.0;
+  leftLegPivot.rotation.x = Math.sin(stridePhase) * strideAmp;
+  rightLegPivot.rotation.x = -Math.sin(stridePhase) * strideAmp;
+  leftArmPivot.rotation.x = -Math.sin(stridePhase) * strideAmp * 0.7;
+  rightArmPivot.rotation.x = Math.sin(stridePhase) * strideAmp * 0.7;
+  // Gentle yaw into path curves when weaving through the woods
+  const nextGs = girlState(Math.min(FILM, s + 0.15));
+  const dxWalk = nextGs.x - gs.x;
+  girlRig.rotation.y = walking ? Math.max(-0.28, Math.min(0.28, -dxWalk * 1.4)) : 0;
 
   // 2) Update 3D Hinged Flapping Butterfly
   const bs = butterflyState(t);
@@ -1837,19 +2039,19 @@ H.setCameraController((t, dt, ctx) => {
   crownOrnamentGroup.visible = cp > 0.001;
   crownOrnamentGroup.scale.setScalar(cp <= 0.001 ? 0.001 : Math.min(1.04, cp + Math.sin(cp * Math.PI) * 0.06));
 
-  // 4) Smoothly warm lighting & atmosphere from Cool Winter Forest -> Candlelit Cake World!
+  // 4) Smoothly warm lighting & atmosphere from Mossy Woodland Meadow -> Candlelit Cake World (calibrated to matte papercraft exposure & chroma!)
   const warm = smootherstep(24.0, 31.5, s);
   if (ctx.lights?.key) {
     ctx.lights.key.color.copy(colKeyCool).lerp(colKeyWarm, warm);
-    ctx.lights.key.intensity = 2.2 + warm * 0.35;
+    ctx.lights.key.intensity = 2.02 + warm * 0.22;
   }
   if (ctx.lights?.fill) ctx.lights.fill.color.copy(colFillCool).lerp(colFillWarm, warm);
   if (ctx.lights?.hemi) ctx.lights.hemi.color.copy(colSkyCool).lerp(colSkyWarm, warm);
   tmpColor.copy(colHazeCool).lerp(colHazeWarm, warm);
   if (H.scene.background && H.scene.background.isColor) H.scene.background.copy(tmpColor);
   ctx.post.o.haze = '#' + tmpColor.getHexString();
-  ctx.post.o.saturation = 1.12 - warm * 0.06;
-  ctx.post.o.exposure = 1.0 + warm * 0.04;
+  ctx.post.o.saturation = 0.95 - warm * 0.04;
+  ctx.post.o.exposure = 0.89 + warm * 0.02;
 
   // 5) Camera & Dynamic Eye-Guiding DOF
   const c = cam(t);

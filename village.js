@@ -4,20 +4,18 @@ export function village(T, scene, x) {
   world.position.set(x, 0, -51);
   scene.add(world);
 
-  const red = '#cf2236', redHi = '#e83b48', wine = '#7b162e';
-  const gold = '#f8c854', goldHi = '#ffe58f', goldDeep = '#b97e24';
-  const navy = '#182d63', navyHi = '#26458f', navyDeep = '#0f1d44';
-  const teal = '#26787e', ink = '#141f3b', snow = '#fffaf0', cream = '#f8eed6';
+  // Muted matte storybook paper inks (no neon clipping; honours papercraft skill Law 7!)
+  const red = '#b62e39', redHi = '#cb454b', wine = '#6e192b';
+  const gold = '#e3b247', goldHi = '#f3d780', goldDeep = '#a57222';
+  const navy = '#1b3161', navyHi = '#294684', navyDeep = '#112042';
+  const teal = '#2a6f74', ink = '#1e1918', snow = '#f2ead8', cream = '#efe3c6';
 
   let seed = 253;
   const rand = () => ((seed = Math.imul(seed, 1664525) + 1013904223 >>> 0) / 4294967296);
 
-  // Build an authentic die-cut layered cardstock slab:
-  //   1) Warm ivory die-cut paper rim + fine sepia cut edge around the exact alpha silhouette
-  //   2) Paper-fiber cardstock texture & matte Lambert lighting (with emissive glow mask for lit windows/lanterns!)
-  //   3) Physical 3D cardboard thickness backing layers behind the printed face
+  // Build an authentic papercraft cardstock cut-out (Law 5: thin dark cut edge + lit-side lip ONLY, NO sticker halo!):
   function print(w, h, px, py, pz, paint, parent = world, ppu = 72, opts = {}) {
-    const { cardstock = true, rimPx = 4, thickness = 0.14 } = opts;
+    const { cardstock = true, thickness = 0.14 } = opts;
     const cw = Math.round(w * ppu), ch = Math.round(h * ppu);
 
     // Offscreen artwork & emissive glow canvases
@@ -116,12 +114,11 @@ export function village(T, scene, x) {
       return mesh;
     }
 
-    // Build die-cut cream cardstock border + fine sepia cut-edge outline around the exact silhouette!
+    // Build authentic papercraft cut edge (Law 5): thin dark-brown silhouette line + directional pale lip ONLY on upper-left lit side (ZERO even white sticker halo!)
     const out = document.createElement('canvas');
     out.width = cw; out.height = ch;
     const og = out.getContext('2d');
 
-    // Helper silhouette canvas tinted a solid color
     const makeTint = (col) => {
       const sc = document.createElement('canvas');
       sc.width = cw; sc.height = ch;
@@ -133,35 +130,28 @@ export function village(T, scene, x) {
       return sc;
     };
 
-    const sepiaSil = makeTint('#5c4330');
-    const creamSil = makeTint('#f6edd9');
-    const kraftSil = makeTint('#c9ae82');
+    const sepiaSil = makeTint('#281911');
+    const litLipSil = makeTint('#f2e5cb');
+    const kraftSil = makeTint('#b89a6e');
 
-    // 1) Outer hairline sepia cut-edge (rimPx + 1.5)
-    const outerR = rimPx + 1.5;
-    for (let k = 0; k < 12; k++) {
-      const a = (k / 12) * Math.PI * 2;
-      og.drawImage(sepiaSil, Math.cos(a) * outerR, Math.sin(a) * outerR);
+    // 1) Crisp 2.0px dark-sepia printed cut-edge right on silhouette
+    const edgeR = 2.0;
+    for (let k = 0; k < 10; k++) {
+      const a = (k / 10) * Math.PI * 2;
+      og.drawImage(sepiaSil, Math.cos(a) * edgeR, Math.sin(a) * edgeR);
     }
-    // 2) Crisp warm ivory-cream die-cut cardstock rim (rimPx)
-    for (let k = 0; k < 12; k++) {
-      const a = (k / 12) * Math.PI * 2;
-      og.drawImage(creamSil, Math.cos(a) * rimPx, Math.sin(a) * rimPx);
-    }
-    og.drawImage(creamSil, 0, 0);
-    // 3) Subtle printed inner drop shadow & artwork on top
-    og.shadowColor = 'rgba(32, 20, 12, 0.35)';
-    og.shadowBlur = 3;
+    // 2) Subtle warm paper highlight lip ONLY along the upper-left key-lit rim (never a 360° white sticker halo)
+    og.drawImage(litLipSil, -1.6, -1.6);
+    // 3) Matte printed collage artwork on top
     og.drawImage(art, 0, 0);
-    og.shadowBlur = 0;
 
-    // Tactile kraft-edge backing texture (expanded to match die-cut rim)
+    // Tactile kraft-edge backing texture matching exact cut silhouette
     const edgeCanvas = document.createElement('canvas');
     edgeCanvas.width = cw; edgeCanvas.height = ch;
     const edg = edgeCanvas.getContext('2d');
-    for (let k = 0; k < 10; k++) {
-      const a = (k / 10) * Math.PI * 2;
-      edg.drawImage(kraftSil, Math.cos(a) * outerR, Math.sin(a) * outerR);
+    for (let k = 0; k < 8; k++) {
+      const a = (k / 8) * Math.PI * 2;
+      edg.drawImage(kraftSil, Math.cos(a) * edgeR, Math.sin(a) * edgeR);
     }
     edg.drawImage(kraftSil, 0, 0);
 
@@ -175,19 +165,19 @@ export function village(T, scene, x) {
     const geo = new T.PlaneGeometry(w, h).translate(0, h / 2, 0);
     const frontMat = new T.MeshLambertMaterial({
       map,
-      emissive: new T.Color('#ffffff'),
+      emissive: new T.Color('#ffe4a8'),
       emissiveMap: emMap,
-      emissiveIntensity: 0.72,
+      emissiveIntensity: 0.46,
       alphaTest: 0.38,
     });
     const backMat = new T.MeshLambertMaterial({
       map: edgeMap,
-      color: '#d8be92',
+      color: '#cfb285',
       alphaTest: 0.38,
     });
     const backDeepMat = new T.MeshLambertMaterial({
       map: edgeMap,
-      color: '#8f7249',
+      color: '#7f6440',
       alphaTest: 0.38,
     });
 
@@ -618,7 +608,43 @@ export function village(T, scene, x) {
     drawWheel(5.52 + L, 0.42);
     b(0.95 + L, 0.58, 3.65, 0.15, goldHi, 0.06);
     b(0.95 + L, 0.58, 3.65, 0.05, goldDeep);
-  }, world, 88, { rimPx: 4.5, thickness: 0.18 });
+  }, world, 88, { thickness: 0.18 });
+
+  // Physical 3D folded cardboard volume boxes behind the 4-car Express Train + real 3D open viaduct railway deck!
+  const boxMat = (col) => new T.MeshLambertMaterial({ color: col });
+  const addTrainBox = (bx, by, bw, bh, bd, col) => {
+    const m = new T.Mesh(new T.BoxGeometry(bw, bh, bd), boxMat(col));
+    m.position.set(bx, by, -bd / 2 - 0.14);
+    m.castShadow = true;
+    m.receiveShadow = true;
+    train.add(m);
+  };
+  addTrainBox(2.65, 2.28, 2.38, 2.35, 0.92, '#7d1b28');   // Car 1 cab 3D folded box
+  addTrainBox(5.4, 1.92, 2.95, 1.48, 0.86, '#8f222e');    // Car 1 boiler 3D box
+  addTrainBox(-1.02, 2.18, 3.22, 2.02, 0.82, '#d8c59e');  // Car 2 giant envelope 3D cardboard mail box
+  addTrainBox(-4.48, 1.66, 2.48, 1.92, 0.88, '#7a1929');  // Car 3 postal coach 3D box
+  addTrainBox(-7.48, 0.96, 2.74, 0.52, 0.86, '#1f5a5f');  // Car 4 flatbed 3D deck box
+
+  // Real 3D horizontal printed-paper viaduct track deck (open archways stay 100% clear so snow & pines show through!)
+  const viaductDeck = new T.Mesh(new T.BoxGeometry(23.6, 0.28, 1.85), boxMat('#2a3f68'));
+  viaductDeck.position.set(0, 6.84, -14.75);
+  viaductDeck.receiveShadow = true;
+  world.add(viaductDeck);
+
+  // Soft lilac-navy grounded contact shadow ovals under Santa & foreground snow plaza pieces (Law 3!)
+  const addShadowPool = (sx, sz, rx, rz, op = 0.28) => {
+    const sh = new T.Mesh(
+      new T.CircleGeometry(1, 24),
+      new T.MeshBasicMaterial({ color: '#45557a', transparent: true, opacity: op, depthWrite: false })
+    );
+    sh.rotation.x = -Math.PI / 2;
+    sh.scale.set(rx, rz, 1);
+    sh.position.set(sx, 0.025, sz);
+    world.add(sh);
+  };
+  addShadowPool(2.85, -6.85, 1.45, 0.65, 0.32); // Santa contact shadow
+  addShadowPool(-4.9, -11.4, 2.4, 1.1, 0.26);   // Left cottage contact shadow
+  addShadowPool(4.9, -11.4, 2.4, 1.1, 0.26);    // Right cottage contact shadow
 
   // 6. Die-Cut Paper Steam Clouds & Star Snowflakes puffing from the Fox Express chimney!
   const clouds = Array.from({ length: 7 }, (_, idx) =>
