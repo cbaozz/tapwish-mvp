@@ -67,14 +67,6 @@
   }
   #load[hidden] { opacity: 0; pointer-events: none; display: grid; }
   #light { position:fixed; inset:0; z-index:4; pointer-events:none; background:radial-gradient(#fffef1,#ffe0a0); opacity:0 }
-  .wish {
-    position:fixed; left:50%; transform:translateX(-50%); z-index:6; white-space:nowrap;
-    color:#982d38; background:linear-gradient(#fffdf3,#ffeecb); padding:.48em 1em;
-    font-size:min(6.3vw,3.2dvh,30px); font-weight:800; letter-spacing:.09em;
-    border:3px solid currentColor; border-radius:1.4em; outline:2px solid #edbd58;
-    box-shadow:0 5px 12px #15244244,inset 0 0 0 3px #fff9ea; top:max(5dvh,env(safe-area-inset-top));
-  }
-  #luck { top:auto; bottom:max(12dvh,80px); color:#17635a; font-size:min(5.6vw,2.8dvh,27px) }
 </style>
 <script type="importmap">
 {
@@ -93,8 +85,6 @@
 </div>
 <button id="replay" type="button" hidden>再看一遍</button>
 <div id="light"></div>
-<div id="birthday" class="wish" hidden>✦ 蘑菇，生日快乐 ✦</div>
-<div id="luck" class="wish" hidden>✦ 一切顺遂 ✦</div>
-<script type="module" src="./scene.js?v=snow-express-3"></script>
+<script type="module" src="./scene.js?v=woodcut-popup-4"></script>
 </body>
 </html>

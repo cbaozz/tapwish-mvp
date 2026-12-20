@@ -414,42 +414,67 @@ const paintAliceMush = ({ cap, capHi, spots = C.cream, stemH = 0.48, snowTip = t
 };
 
 const tallPineOutline = (h, w) => [
-  [-w * 0.13, 0], [w * 0.13, 0], [w * 0.11, h * 0.14],
-  [w * 0.5, h * 0.16], [w * 0.23, h * 0.31], [w * 0.44, h * 0.33], [w * 0.2, h * 0.48],
-  [w * 0.37, h * 0.5], [w * 0.17, h * 0.65], [w * 0.29, h * 0.67], [w * 0.13, h * 0.81],
-  [w * 0.2, h * 0.83], [0, h],
-  [-w * 0.2, h * 0.83], [-w * 0.13, h * 0.81], [-w * 0.29, h * 0.67], [-w * 0.17, h * 0.65],
-  [-w * 0.37, h * 0.5], [-w * 0.2, h * 0.48], [-w * 0.44, h * 0.33], [-w * 0.23, h * 0.31],
-  [-w * 0.5, h * 0.16], [-w * 0.11, h * 0.14],
+  [-w * 0.1, 0], [w * 0.1, 0], [w * 0.09, h * 0.13],
+  [w * 0.46, h * 0.15], [w * 0.21, h * 0.29], [w * 0.41, h * 0.31], [w * 0.19, h * 0.45],
+  [w * 0.35, h * 0.47], [w * 0.16, h * 0.61], [w * 0.28, h * 0.63], [w * 0.12, h * 0.77],
+  [w * 0.19, h * 0.79], [0, h],
+  [-w * 0.19, h * 0.79], [-w * 0.12, h * 0.77], [-w * 0.28, h * 0.63], [-w * 0.16, h * 0.61],
+  [-w * 0.35, h * 0.47], [-w * 0.19, h * 0.45], [-w * 0.41, h * 0.31], [-w * 0.21, h * 0.29],
+  [-w * 0.46, h * 0.15], [-w * 0.09, h * 0.13],
 ];
+// Woodcut-inked feathery moss/olive conifer spruce (directly matching the reference woodland pines!)
 const paintWinterPine = (col, shimmer = false) => (P) => {
   const { box } = P, { w, h, y0 } = box;
-  P.gradient(P2.shade(col, 0.16), P2.shade(col, -0.26), 0.15); P.felt(0.42);
-  P.layer((g) => { g.fillStyle = C.trunk; g.fillRect(-w * 0.085, y0, w * 0.17, h * 0.17); }, C.trunk, { lip: 0.4 });
+  const hi = P2.shade(col, 0.22), lo = P2.shade(col, -0.32);
+  P.gradient(hi, lo, 0.16); P.felt(0.46);
+  // Warm sepia woodcut trunk with dark bark strokes
   P.layer((g) => {
-    g.strokeStyle = 'rgba(14, 30, 22, 0.48)'; g.lineWidth = 0.04;
-    for (const [yy, ww] of [[0.18, 0.44], [0.35, 0.38], [0.52, 0.31], [0.69, 0.23], [0.84, 0.14]]) {
-      g.beginPath(); g.moveTo(-w * ww, y0 + h * yy); g.lineTo(0, y0 + h * (yy + 0.08)); g.lineTo(w * ww, y0 + h * yy); g.stroke();
-    }
-  }, P2.shade(col, -0.3), { lip: 0.2 });
+    g.fillStyle = '#5c3119';
+    g.fillRect(-w * 0.075, y0, w * 0.15, h * 0.165);
+    g.strokeStyle = '#2d1509'; g.lineWidth = 0.03;
+    g.beginPath(); g.moveTo(-w * 0.025, y0); g.lineTo(-w * 0.025, y0 + h * 0.15); g.moveTo(w * 0.03, y0); g.lineTo(w * 0.03, y0 + h * 0.15); g.stroke();
+  }, '#5c3119', { lip: 0.4 });
+  // Layered drooping bough tiers with lighter sunlit olive-sage upper needles & dark ink undersides
   P.layer((g) => {
-    g.fillStyle = C.snowPure;
-    for (const [yy, ww] of [[0.2, 0.44], [0.37, 0.37], [0.54, 0.3], [0.71, 0.22], [0.86, 0.13]]) {
-      g.beginPath(); g.ellipse(0, y0 + h * (yy + 0.04), w * ww * 0.88, h * 0.036, 0, 0, Math.PI * 2); g.fill();
-    }
-  }, C.snowPure, { lip: 0.65, shadow: 0.55 });
-  if (shimmer) {
-    const orbs = [];
-    for (let row = 0; row < 4; row++) {
-      for (let j = -2; j <= 2; j++) {
-        orbs.push([j * (.145 - row*.023), .18 + row*.17 + .01*j*j, j%2 ? C.berry : C.goldHi]);
+    const tiers = [[0.16, 0.45], [0.32, 0.4], [0.48, 0.34], [0.64, 0.26], [0.79, 0.17]];
+    for (const [yy, ww] of tiers) {
+      // Sunlit upper mossy needle highlight
+      g.fillStyle = P2.shade(col, 0.26);
+      g.beginPath();
+      g.moveTo(-w * ww * 0.92, y0 + h * (yy + 0.015));
+      g.quadraticCurveTo(0, y0 + h * (yy + 0.115), w * ww * 0.92, y0 + h * (yy + 0.015));
+      g.quadraticCurveTo(0, y0 + h * (yy + 0.055), -w * ww * 0.92, y0 + h * (yy + 0.015));
+      g.closePath(); g.fill();
+      // Deep woodcut shadow under drooping boughs + feathery needle strokes
+      g.strokeStyle = 'rgba(18, 28, 14, 0.72)'; g.lineWidth = 0.042; g.lineCap = 'round';
+      g.beginPath();
+      g.moveTo(-w * ww, y0 + h * yy);
+      g.quadraticCurveTo(-w * ww * 0.35, y0 + h * (yy + 0.06), 0, y0 + h * (yy + 0.085));
+      g.quadraticCurveTo(w * ww * 0.35, y0 + h * (yy + 0.06), w * ww, y0 + h * yy);
+      g.stroke();
+      g.lineWidth = 0.024;
+      for (let k = -3; k <= 3; k++) {
+        const bx = (k / 3.5) * w * ww * 0.82;
+        g.beginPath(); g.moveTo(bx * 0.65, y0 + h * (yy + 0.075)); g.lineTo(bx, y0 + h * (yy + 0.008)); g.stroke();
       }
     }
-    orbs.push([-0.2, 0.28, C.berryHi], [0.18, 0.3, C.goldHi], [-0.14, 0.46, C.goldHi], [0.14, 0.62, C.berryHi], [0, 0.94, C.goldHi]);
-    P.layer((g) => { for (const [ox, oy, oc] of orbs) { g.fillStyle = oc; g.beginPath(); g.arc(ox * w, y0 + oy * h, w * 0.034, 0, Math.PI * 2); g.fill(); } }, C.goldHi, { lip: 0.4 });
-    P.glow((g) => { g.fillStyle = '#fff'; for (const [ox, oy] of orbs) { g.beginPath(); g.arc(ox * w, y0 + oy * h, w * 0.022, 0, Math.PI * 2); g.fill(); } });
+  }, lo, { lip: 0.22 });
+  // Delicate frost-kissed highlight on upper spire tips (subtle, letting the woodcut foliage shine!)
+  P.layer((g) => {
+    g.fillStyle = 'rgba(245, 250, 236, 0.72)';
+    for (const [yy, ww] of [[0.84, 0.11], [0.68, 0.15]]) {
+      g.beginPath(); g.ellipse(0, y0 + h * (yy + 0.03), w * ww * 0.72, h * 0.02, 0, 0, Math.PI * 2); g.fill();
+    }
+  }, '#f4f8ec', { lip: 0.35 });
+  if (shimmer) {
+    const orbs = [
+      [-0.22, 0.22, C.goldHi], [0.2, 0.24, C.berryHi], [-0.15, 0.4, C.berryHi],
+      [0.16, 0.42, C.goldHi], [-0.1, 0.58, C.goldHi], [0.1, 0.6, C.berryHi], [0, 0.86, C.goldHi],
+    ];
+    P.layer((g) => { for (const [ox, oy, oc] of orbs) { g.fillStyle = oc; g.beginPath(); g.arc(ox * w, y0 + oy * h, w * 0.028, 0, Math.PI * 2); g.fill(); } }, C.goldHi, { lip: 0.35 });
+    P.glow((g) => { g.fillStyle = '#fff'; for (const [ox, oy] of orbs) { g.beginPath(); g.arc(ox * w, y0 + oy * h, w * 0.018, 0, Math.PI * 2); g.fill(); } });
   }
-  P.innerShade(C.ink, { alpha: 0.28, blurPx: 5 });
+  P.innerShade(C.ink, { alpha: 0.34, blurPx: 5 });
 };
 
 // ---- 5. Woodland Friends (with Birthday Surprise Accessories for Act IV!) -----------------------------------------
@@ -581,91 +606,106 @@ const paintFence = (P) => {
   P.innerShade(C.ink, { alpha: 0.3, blurPx: 4 });
 };
 const snowBushPts = P2.shape.mound(P2.rng(17), { w: 3.3, h: 1.55, lobes: 7, depth: 0.2 });
+// Layered sage/meadow woodcut bush with golden marigold woodland blossoms (matching the fence-side bush in reference!)
 const paintSnowBush = (col) => (P) => {
-  const { box } = P;
-  P.gradient(col, P2.shade(col, -0.24), 0.15); P.felt(0.38);
-  P.layer((g) => { g.fillStyle = C.snowPure; g.beginPath(); g.ellipse(0, box.y0 + box.h * 0.76, box.w * 0.38, box.h * 0.2, 0, 0, Math.PI * 2); g.fill(); }, C.snowPure, { lip: 0.65 });
-  P.layer((g) => { g.fillStyle = C.berryHi; for (const [bx, by] of [[-0.24, 0.44], [0.22, 0.48], [0, 0.34], [-0.08, 0.52], [0.12, 0.38]]) { g.beginPath(); g.arc(bx * box.w, box.y0 + by * box.h, box.w * 0.044, 0, Math.PI * 2); g.fill(); } }, C.berryHi, { lip: 0.4 });
-  P.innerShade(C.ink, { alpha: 0.28, blurPx: 5 });
+  const { box } = P, { w, h, y0 } = box;
+  P.gradient(P2.shade(col, 0.24), P2.shade(col, -0.24), 0.16); P.felt(0.45);
+  // Layered scalloped interior foliage lobes & hand-inked leaf veins
+  P.layer((g) => {
+    g.fillStyle = P2.shade(col, 0.34);
+    for (const [lx, ly, rx, ry] of [[-0.24, 0.56, 0.2, 0.22], [0.24, 0.54, 0.2, 0.22], [0, 0.66, 0.24, 0.24]]) {
+      g.beginPath(); g.ellipse(lx * w, y0 + ly * h, rx * w, ry * h, 0, 0, Math.PI * 2); g.fill();
+    }
+    g.strokeStyle = 'rgba(24, 38, 18, 0.52)'; g.lineWidth = 0.032;
+    for (const [lx, ly, rx, ry] of [[-0.26, 0.5, 0.22, 0.2], [0.26, 0.48, 0.22, 0.2], [0, 0.6, 0.26, 0.22]]) {
+      g.beginPath(); g.arc(lx * w, y0 + ly * h, rx * w * 0.7, Math.PI * 0.15, Math.PI * 0.85); g.stroke();
+    }
+  }, col, { lip: 0.25 });
+  // Clusters of warm golden-marigold tiny woodland blossoms
+  P.layer((g) => {
+    const blooms = [[-0.28, 0.42], [-0.15, 0.54], [-0.04, 0.46], [0.08, 0.58], [0.2, 0.46], [0.3, 0.38], [-0.22, 0.32], [0.14, 0.35]];
+    for (const [bx, by] of blooms) {
+      g.fillStyle = '#f2be3c';
+      g.beginPath(); g.arc(bx * w, y0 + by * h, w * 0.038, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#fff5cc';
+      g.beginPath(); g.arc(bx * w, y0 + by * h, w * 0.017, 0, Math.PI * 2); g.fill();
+    }
+  }, '#f2be3c', { lip: 0.35 });
+  P.innerShade(C.ink, { alpha: 0.32, blurPx: 5 });
 };
 
-// Varied storybook winter plants: winter birch/golden round trees, frosted ferns, winter blossoms & holly shrubs!
+// Hand-painted woodcut leafy deciduous trees (directly modeled on the central golden-olive & berry-green trees in reference!)
 function roundTreeOutline(h, w) {
-  const pts = [[-w * 0.09, 0], [w * 0.09, 0], [w * 0.068, h * 0.36]];
-  const cy = h * 0.65, rx = w * 0.49, ry = h * 0.34;
-  for (let i = 0; i <= 24; i++) {
-    const a = -0.34 * Math.PI + (i / 24) * 1.68 * Math.PI;
-    const lobe = 1 + 0.085 * Math.sin(i * 1.9);
+  const pts = [[-w * 0.085, 0], [w * 0.085, 0], [w * 0.065, h * 0.34]];
+  const cy = h * 0.64, rx = w * 0.49, ry = h * 0.35;
+  for (let i = 0; i <= 26; i++) {
+    const a = -0.35 * Math.PI + (i / 26) * 1.7 * Math.PI;
+    const lobe = 1 + 0.095 * Math.sin(i * 1.85);
     pts.push([Math.cos(a) * rx * lobe, cy + Math.sin(a) * ry * lobe]);
   }
-  pts.push([-w * 0.068, h * 0.36]);
+  pts.push([-w * 0.065, h * 0.34]);
   return pts;
 }
-const paintWinterBirch = ({ foliageHi, foliageLo, birch = true, berries = C.berryHi }) => (P) => {
+const paintWinterBirch = ({ foliageHi, foliageLo, leafCols, berries = null }) => (P) => {
   const { box } = P, { w, h, y0 } = box;
-  P.gradient(foliageHi, foliageLo, 0.16); P.felt(0.45);
-  // Soft layered watercolor foliage puffs across the rounded crown
+  P.gradient(foliageHi, foliageLo, 0.16); P.felt(0.48);
+  // Warm woodcut trunk branching visibly into forked brown limbs right up inside the canopy!
   P.layer((g) => {
-    const mid = P2.shade(foliageHi, -0.08);
-    for (const [ox, oy, rr, col] of [
-      [-0.22, 0.62, 0.23, mid], [0.22, 0.61, 0.22, mid],
-      [-0.08, 0.72, 0.25, foliageHi], [0.1, 0.71, 0.23, foliageHi],
-      [0, 0.8, 0.22, P2.shade(foliageHi, 0.14)],
-    ]) {
-      g.fillStyle = col; g.beginPath(); g.arc(ox * w, y0 + oy * h, rr * w, 0, Math.PI * 2); g.fill();
-    }
-  }, foliageHi, { lip: 0.25 });
-  // Slender white birch or warm bark trunk + delicate forked branches
-  P.layer((g) => {
-    g.fillStyle = birch ? '#f1eadf' : '#6c4529';
+    g.fillStyle = '#5e321a';
     g.beginPath();
-    g.moveTo(-w * 0.08, y0); g.lineTo(w * 0.08, y0); g.lineTo(w * 0.052, y0 + h * 0.5); g.lineTo(-w * 0.052, y0 + h * 0.5);
+    g.moveTo(-w * 0.085, y0); g.lineTo(w * 0.085, y0); g.lineTo(w * 0.045, y0 + h * 0.56); g.lineTo(-w * 0.045, y0 + h * 0.56);
     g.closePath(); g.fill();
-    g.strokeStyle = birch ? '#4b3b34' : '#3a2214'; g.lineWidth = Math.max(0.026, w * 0.011);
-    if (birch) {
-      for (const [by, bw] of [[0.08, 0.06], [0.15, 0.05], [0.23, 0.055], [0.31, 0.045], [0.39, 0.04]]) {
-        g.beginPath(); g.moveTo(-w * bw, y0 + h * by); g.lineTo(w * bw * 0.7, y0 + h * (by + 0.01)); g.stroke();
+    g.strokeStyle = '#5c3118'; g.lineWidth = Math.max(0.05, w * 0.028); g.lineCap = 'round';
+    g.beginPath();
+    g.moveTo(0, y0 + h * 0.42); g.quadraticCurveTo(-w * 0.12, y0 + h * 0.55, -w * 0.28, y0 + h * 0.68);
+    g.moveTo(0, y0 + h * 0.44); g.quadraticCurveTo(w * 0.12, y0 + h * 0.56, w * 0.26, y0 + h * 0.68);
+    g.moveTo(0, y0 + h * 0.48); g.lineTo(0, y0 + h * 0.8);
+    g.moveTo(-w * 0.14, y0 + h * 0.56); g.lineTo(-w * 0.22, y0 + h * 0.78);
+    g.moveTo(w * 0.14, y0 + h * 0.57); g.lineTo(w * 0.18, y0 + h * 0.79);
+    g.stroke();
+    g.strokeStyle = '#2d160b'; g.lineWidth = Math.max(0.022, w * 0.01);
+    g.beginPath(); g.moveTo(-w * 0.03, y0); g.lineTo(-w * 0.02, y0 + h * 0.52); g.stroke();
+  }, '#5e321a', { lip: 0.4 });
+  // Individual hand-painted oval autumn/woodland leaves scattered across the branches (reference signature!)
+  P.layer((g) => {
+    const leaves = [
+      [-0.28, 0.62, -0.4], [-0.34, 0.72, -0.7], [-0.2, 0.76, -0.2], [-0.12, 0.86, 0.1],
+      [0.02, 0.88, 0.0], [0.16, 0.84, 0.3], [0.28, 0.74, 0.6], [0.34, 0.62, 0.4],
+      [-0.24, 0.5, -0.5], [-0.1, 0.6, -0.3], [0.12, 0.62, 0.35], [0.24, 0.5, 0.55],
+      [0.0, 0.72, 0.15], [-0.14, 0.7, -0.25], [0.16, 0.72, 0.28], [-0.04, 0.54, -0.1],
+    ];
+    leaves.forEach(([lx, ly, rot], idx) => {
+      g.save();
+      g.translate(lx * w, y0 + ly * h);
+      g.rotate(rot);
+      g.fillStyle = leafCols[idx % leafCols.length];
+      g.beginPath(); g.ellipse(0, 0, w * 0.068, h * 0.032, 0, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = 'rgba(32, 22, 12, 0.55)'; g.lineWidth = 0.022; g.stroke();
+      g.restore();
+    });
+    if (berries) {
+      g.fillStyle = berries;
+      for (const [bx, by] of [[-0.22, 0.68], [-0.08, 0.78], [0.18, 0.76], [0.28, 0.58], [0.04, 0.64], [-0.16, 0.54]]) {
+        g.beginPath(); g.arc(bx * w, y0 + by * h, w * 0.028, 0, Math.PI * 2); g.fill();
       }
     }
-    g.lineWidth = Math.max(0.032, w * 0.016); g.lineCap = 'round';
-    g.strokeStyle = birch ? '#dfd5c6' : '#58351e';
-    g.beginPath();
-    g.moveTo(0, y0 + h * 0.42); g.lineTo(-w * 0.16, y0 + h * 0.58);
-    g.moveTo(0, y0 + h * 0.45); g.lineTo(w * 0.16, y0 + h * 0.6);
-    g.moveTo(0, y0 + h * 0.46); g.lineTo(0, y0 + h * 0.65);
-    g.stroke();
-  }, birch ? '#f1eadf' : '#6c4529', { lip: 0.38 });
-  // Soft curved snow puffs resting along the upper canopy rim
-  P.layer((g) => {
-    g.fillStyle = C.snowPure;
-    for (const [sx, sy, rx, ry] of [[0, 0.9, 0.27, 0.065], [-0.24, 0.78, 0.17, 0.052], [0.24, 0.77, 0.17, 0.052]]) {
-      g.beginPath(); g.ellipse(sx * w, y0 + sy * h, rx * w, ry * h, 0, 0, Math.PI * 2); g.fill();
-    }
-  }, C.snowPure, { lip: 0.62, shadow: 0.45 });
-  // Jewel winterberry accents nestled in the branches
-  P.layer((g) => {
-    g.fillStyle = berries;
-    for (const [bx, by] of [[-0.24, 0.62], [-0.1, 0.72], [0.16, 0.68], [0.26, 0.56], [0.02, 0.58], [-0.18, 0.48]]) {
-      g.beginPath(); g.arc(bx * w, y0 + by * h, w * 0.03, 0, Math.PI * 2); g.fill();
-    }
-  }, berries, { lip: 0.35 });
-  P.innerShade(C.ink, { alpha: 0.24, blurPx: 5 });
+  }, foliageHi, { lip: 0.3 });
+  P.innerShade(C.ink, { alpha: 0.3, blurPx: 5 });
 };
 
-// Frosted Winter Fern Clump (冬季雪蕨)
+// Olive-Moss Radiating Woodland Fern Clump (directly matching the foreground ferns in reference!)
 const fernPiece = P2.drawnPiece((g) => {
-  const ink = (lw = 0.03) => { g.strokeStyle = C.ink; g.lineWidth = lw; g.lineJoin = 'round'; g.lineCap = 'round'; };
+  const ink = (lw = 0.028) => { g.strokeStyle = '#252e16'; g.lineWidth = lw; g.lineJoin = 'round'; g.lineCap = 'round'; };
   const fronds = [
-    [-0.95, 1.05, -0.58, 0.74, '#2f6a52'],
-    [0.98, 1.02, 0.58, 0.72, '#2c654d'],
-    [-0.62, 1.52, -0.32, 0.96, '#3e8463'],
-    [0.64, 1.48, 0.34, 0.94, '#3b7f5f'],
-    [-0.22, 1.78, -0.1, 1.08, '#4f9972'],
-    [0.24, 1.72, 0.12, 1.06, '#488f6b'],
-    [0.0, 1.92, 0.02, 1.15, '#5ca87d'],
+    [-0.98, 0.96, -0.6, 0.68, '#53672a'],
+    [1.0, 0.94, 0.6, 0.66, '#4d6127'],
+    [-0.66, 1.44, -0.34, 0.92, '#6d8237'],
+    [0.68, 1.42, 0.36, 0.9, '#657a33'],
+    [-0.24, 1.72, -0.1, 1.04, '#849844'],
+    [0.26, 1.68, 0.12, 1.02, '#7a8f3e'],
+    [0.0, 1.86, 0.02, 1.12, '#98ab52'],
   ];
-  // Base snow-moss anchor so the die-cut silhouette is one clean connected piece
-  g.fillStyle = '#244f3d'; D.ell(g, 0, 0.16, 0.52, 0.18);
+  g.fillStyle = '#3b4d20'; D.ell(g, 0, 0.15, 0.55, 0.17);
   for (const [tx, ty, cx, cy, col] of fronds) {
     const steps = 6;
     for (let s = 1; s <= steps; s++) {
@@ -675,124 +715,132 @@ const fernPiece = P2.drawnPiece((g) => {
       const dx = 2 * mu * cx + 2 * u * (tx - cx);
       const dy = 2 * mu * (cy - 0.08) + 2 * u * (ty - cy);
       const ang = Math.atan2(dy, dx);
-      const leafLen = (0.34 - u * 0.18) * (s === steps ? 0.65 : 1);
-      const leafW = 0.11 - u * 0.04;
-      g.fillStyle = u > 0.78 ? '#cfe6dc' : col;
+      const leafLen = (0.35 - u * 0.18) * (s === steps ? 0.65 : 1);
+      const leafW = 0.115 - u * 0.04;
+      g.fillStyle = u > 0.78 ? '#b5c46c' : col;
       for (const side of [-1, 1]) {
         g.save();
         g.translate(px, py);
         g.rotate(ang + side * 1.05);
-        g.beginPath(); g.ellipse(leafLen * 0.45, 0, leafLen * 0.6, leafW, 0, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.ellipse(leafLen * 0.45, 0, leafLen * 0.62, leafW, 0, 0, Math.PI * 2); g.fill();
         ink(0.022); g.stroke();
         g.restore();
       }
     }
-    g.strokeStyle = '#1b3d2f'; g.lineWidth = 0.042;
+    g.strokeStyle = '#2d3b19'; g.lineWidth = 0.04;
     g.beginPath(); g.moveTo(0, 0.06); g.quadraticCurveTo(cx, cy, tx, ty); g.stroke();
   }
-  g.fillStyle = C.snowPure; D.ell(g, -0.14, 0.15, 0.24, 0.08); D.ell(g, 0.18, 0.13, 0.18, 0.07);
-}, { w: 2.35, h: 2.15, res: 76, name: 'winter-fern' });
+}, { w: 2.45, h: 2.15, res: 76, name: 'woodland-fern' });
 
-// Winter Hellebore / Snowdrop Blossom Cluster (雪中冬花)
+// White Starry Woodland Flower Bush (directly matching the white flower bush right below the cat bench in reference!)
 const blossomPiece = P2.drawnPiece((g) => {
-  const ink = (lw = 0.028) => { g.strokeStyle = C.ink; g.lineWidth = lw; g.lineJoin = 'round'; };
-  // Lush dark-sage winter leaf rosette at base
+  const ink = (lw = 0.028) => { g.strokeStyle = '#22311b'; g.lineWidth = lw; g.lineJoin = 'round'; };
+  // Wide lush layered sage-green & forest-green rounded foliage cluster
   for (const [lx, ly, rx, ry, rot, col] of [
-    [-0.56, 0.34, 0.42, 0.2, 0.35, '#2b5e4b'],
-    [0.56, 0.34, 0.42, 0.2, -0.35, '#2f6550'],
-    [-0.3, 0.52, 0.36, 0.22, 0.72, '#3a795f'],
-    [0.32, 0.52, 0.36, 0.22, -0.72, '#37735a'],
-    [0.0, 0.44, 0.38, 0.24, 0, '#44886b'],
+    [-0.74, 0.36, 0.48, 0.24, 0.28, '#3b5d35'],
+    [0.74, 0.36, 0.48, 0.24, -0.28, '#3d6137'],
+    [-0.42, 0.62, 0.46, 0.28, 0.56, '#4f7644'],
+    [0.44, 0.62, 0.46, 0.28, -0.56, '#4b7141'],
+    [0.0, 0.72, 0.54, 0.36, 0, '#628a53'],
+    [-0.18, 0.42, 0.5, 0.3, 0.12, '#537b47'],
+    [0.2, 0.42, 0.5, 0.3, -0.12, '#537b47'],
   ]) {
     g.save(); g.translate(lx, ly); g.rotate(rot);
     g.fillStyle = col; g.beginPath(); g.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2); g.fill(); ink(0.026); g.stroke();
     g.restore();
   }
-  // Sturdy stems connecting flowers solidly to the rosette
-  g.strokeStyle = '#254f3d'; g.lineWidth = 0.06;
-  for (const [fx, fy] of [[-0.44, 0.86], [0.46, 0.82], [-0.04, 1.14]]) {
-    g.beginPath(); g.moveTo(fx * 0.25, 0.28); g.quadraticCurveTo(fx * 0.65, fy * 0.65, fx, fy); g.stroke();
-  }
-  // 3 Storybook 5-petal winter blossoms (creamy white & soft rose blush + warm gold centers)
-  for (const [fx, fy, r, petalCol] of [
-    [-0.44, 0.86, 0.24, '#fff8ef'],
-    [0.46, 0.82, 0.23, '#fde2e6'],
-    [-0.04, 1.14, 0.28, '#fffaf2'],
-  ]) {
+  // 4 Crisp creamy-white 5-petal pointed star blossoms with warm golden centers!
+  for (const [fx, fy, r] of [[-0.56, 0.68, 0.26], [0.54, 0.64, 0.25], [-0.08, 0.96, 0.3], [0.22, 0.48, 0.23]]) {
     for (let i = 0; i < 5; i++) {
       const a = (i / 5) * Math.PI * 2 - Math.PI / 2;
-      g.fillStyle = petalCol;
-      g.beginPath(); g.ellipse(fx + Math.cos(a) * r * 0.62, fy + Math.sin(a) * r * 0.62, r * 0.48, r * 0.44, a, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#fff9ea';
+      g.beginPath(); g.ellipse(fx + Math.cos(a) * r * 0.62, fy + Math.sin(a) * r * 0.62, r * 0.46, r * 0.26, a, 0, Math.PI * 2); g.fill();
       ink(0.022); g.stroke();
     }
-    g.fillStyle = C.goldHi; g.beginPath(); g.arc(fx, fy, r * 0.34, 0, Math.PI * 2); g.fill(); ink(0.02); g.stroke();
+    g.fillStyle = '#eab840'; g.beginPath(); g.arc(fx, fy, r * 0.26, 0, Math.PI * 2); g.fill(); ink(0.02); g.stroke();
   }
-  // Little holly-berry buds at base
-  g.fillStyle = C.berryHi;
-  for (const [bx, by] of [[-0.18, 0.34], [0.2, 0.36], [0.02, 0.24]]) {
-    g.beginPath(); g.arc(bx, by, 0.08, 0, Math.PI * 2); g.fill(); ink(0.02); g.stroke();
-  }
-}, { w: 1.9, h: 1.65, res: 76, name: 'winter-blossom' });
+}, { w: 2.55, h: 1.65, res: 76, name: 'star-flower-bush' });
 
-// Frosted Holly & Berry Shrub (冬青红果丛)
+// Moss-Draped Fallen Woodland Log & Grass Tuft (directly matching the mossy logs on the right/left of reference!)
 const hollyPiece = P2.drawnPiece((g) => {
-  const ink = (lw = 0.03) => { g.strokeStyle = C.ink; g.lineWidth = lw; g.lineJoin = 'round'; };
-  // Layered spiky holly foliage fan
-  const leaves = [
-    [-0.74, 0.46, 0.48, 0.26, 0.32, '#1f5343'],
-    [0.74, 0.46, 0.48, 0.26, -0.32, '#1d4d3e'],
-    [-0.5, 0.86, 0.48, 0.28, 0.68, '#296c54'],
-    [0.52, 0.84, 0.48, 0.28, -0.68, '#27664f'],
-    [-0.18, 1.08, 0.44, 0.28, 1.12, '#347d60'],
-    [0.2, 1.08, 0.44, 0.28, -1.12, '#31765b'],
-    [0.0, 0.62, 0.56, 0.4, 0, '#2a6b52'],
-  ];
-  for (const [lx, ly, rx, ry, rot, col] of leaves) {
-    g.save(); g.translate(lx, ly); g.rotate(rot);
-    g.fillStyle = col;
-    g.beginPath(); g.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2); g.fill(); ink(0.028); g.stroke();
-    g.strokeStyle = 'rgba(205, 240, 220, 0.35)'; g.lineWidth = 0.025;
-    g.beginPath(); g.moveTo(-rx * 0.65, 0); g.lineTo(rx * 0.65, 0); g.stroke();
-    g.restore();
+  const ink = (lw = 0.03) => { g.strokeStyle = '#261a10'; g.lineWidth = lw; g.lineJoin = 'round'; };
+  // Dark woodland grass blades peeking behind the log
+  for (const [gx, gy, gh, tilt] of [[-0.88, 0.12, 0.72, -0.35], [-0.66, 0.12, 0.85, -0.15], [0.68, 0.12, 0.82, 0.2], [0.92, 0.12, 0.68, 0.38]]) {
+    g.fillStyle = '#3b5c34';
+    g.beginPath(); g.moveTo(gx - 0.12, gy); g.quadraticCurveTo(gx + tilt * 0.5, gy + gh * 0.6, gx + tilt, gy + gh); g.lineTo(gx + 0.12, gy); g.closePath(); g.fill(); ink(0.024); g.stroke();
   }
-  // Soft snow cap on the top holly leaves
-  g.fillStyle = C.snowPure;
-  D.ell(g, 0, 1.16, 0.34, 0.14); D.ell(g, -0.44, 0.9, 0.22, 0.1); D.ell(g, 0.46, 0.88, 0.22, 0.1);
-  // Plump glossy crimson holly berry clusters
-  for (const [bx, by] of [[-0.24, 0.72], [-0.1, 0.64], [-0.18, 0.54], [0.24, 0.68], [0.34, 0.58], [0.16, 0.56], [0.02, 0.86]]) {
-    g.fillStyle = C.berryHi; g.beginPath(); g.arc(bx, by, 0.095, 0, Math.PI * 2); g.fill(); ink(0.022); g.stroke();
-    g.fillStyle = '#ffd6d6'; g.beginPath(); g.arc(bx - 0.03, by + 0.03, 0.026, 0, Math.PI * 2); g.fill();
+  // Warm sepia woodcut fallen log body + ringed cut end
+  g.fillStyle = '#7c4522';
+  D.rect(g, -0.92, 0.04, 1.84, 0.68, 0.22); ink(0.032); g.strokeRect(-0.92, 0.04, 1.84, 0.68);
+  g.strokeStyle = '#472510'; g.lineWidth = 0.028;
+  for (const by of [0.22, 0.42]) { g.beginPath(); g.moveTo(-0.78, by); g.lineTo(0.62, by + 0.03); g.stroke(); }
+  g.fillStyle = '#e4c995'; D.ell(g, 0.82, 0.38, 0.2, 0.34); ink(0.03); g.beginPath(); g.ellipse(0.82, 0.38, 0.2, 0.34, 0, 0, Math.PI * 2); g.stroke();
+  // Lush olive-moss scalloped blanket draped along the top of the log!
+  g.fillStyle = '#8aa146';
+  for (const [mx, my, rx, ry] of [[-0.52, 0.68, 0.34, 0.22], [-0.1, 0.72, 0.38, 0.24], [0.34, 0.66, 0.32, 0.2]]) {
+    D.ell(g, mx, my, rx, ry); ink(0.026); g.beginPath(); g.ellipse(mx, my, rx, ry, 0, 0, Math.PI * 2); g.stroke();
   }
-}, { w: 2.75, h: 1.85, res: 76, name: 'holly-shrub' });
+  // Cute tiny orange-red woodcut mushroom duo sprouting beside the moss!
+  for (const [mx, mh, mr] of [[-0.56, 0.56, 0.24], [-0.26, 0.4, 0.17]]) {
+    g.fillStyle = C.cream; D.rect(g, mx - mr * 0.25, 0.62, mr * 0.5, mh * 0.65, 0.03);
+    g.fillStyle = '#d9542b'; g.beginPath(); g.arc(mx, 0.62 + mh * 0.6, mr, 0, Math.PI); g.closePath(); g.fill(); ink(0.026); g.stroke();
+    g.fillStyle = '#fff5dc'; D.ell(g, mx - mr * 0.3, 0.62 + mh * 0.6 + mr * 0.45, mr * 0.18, mr * 0.14); D.ell(g, mx + mr * 0.28, 0.62 + mh * 0.6 + mr * 0.5, mr * 0.16, mr * 0.12);
+  }
+}, { w: 2.6, h: 1.55, res: 76, name: 'mossy-log' });
 
-// Shared printed templates
-const PINE_PTS = tallPineOutline(8.6, 3.6);
-const SHORT_PINE_PTS = tallPineOutline(5.5, 3.15);
+// Single-Plane Woodcut Orange-Ochre Spotted Mushroom Cluster (matching the twin/triple mushrooms below the cat bench!)
+const mushClusterPiece = P2.drawnPiece((g) => {
+  const ink = (lw = 0.032) => { g.strokeStyle = '#2a1a10'; g.lineWidth = lw; g.lineJoin = 'round'; };
+  // Grassy moss base tuft connecting all 3 mushrooms into one clean flat die-cut silhouette
+  g.fillStyle = '#4e6c32'; D.ell(g, 0, 0.24, 0.86, 0.2); ink(0.026); g.beginPath(); g.ellipse(0, 0.24, 0.86, 0.2, 0, 0, Math.PI * 2); g.stroke();
+  for (const [mx, mh, mr, capCol] of [[-0.42, 1.38, 0.58, '#d4662a'], [0.46, 0.98, 0.44, '#c9452c'], [0.08, 0.72, 0.32, '#e28836']]) {
+    g.fillStyle = '#f0dbb2';
+    D.rect(g, mx - mr * 0.28, 0.1, mr * 0.56, mh * 0.72, 0.08);
+    ink(0.028); g.strokeRect(mx - mr * 0.28, 0.1, mr * 0.56, mh * 0.72);
+    g.fillStyle = '#d4b47e'; D.ell(g, mx, 0.1 + mh * 0.68, mr * 0.94, mr * 0.24);
+    g.fillStyle = capCol;
+    g.beginPath(); g.arc(mx, 0.1 + mh * 0.68, mr, 0, Math.PI); g.closePath(); g.fill(); ink(0.03); g.stroke();
+    g.fillStyle = '#fff5dc';
+    D.ell(g, mx - mr * 0.42, 0.1 + mh * 0.68 + mr * 0.42, mr * 0.17, mr * 0.13);
+    D.ell(g, mx + mr * 0.34, 0.1 + mh * 0.68 + mr * 0.48, mr * 0.16, mr * 0.12);
+    D.ell(g, mx, 0.1 + mh * 0.68 + mr * 0.7, mr * 0.14, mr * 0.11);
+  }
+}, { w: 2.75, h: 2.35, res: 76, name: 'mush-cluster' });
+
+// Shared printed templates — mix of 3D crossed hero pieces AND crisp single-plane flat cutouts!
+const PINE_PTS = tallPineOutline(8.6, 3.25);
+const SHORT_PINE_PTS = tallPineOutline(5.5, 2.85);
 const PINE_MATS = [
-  H.printed(PINE_PTS, paintWinterPine(C.pineA, true), { res: 0.85, cross: true }),
-  H.printed(PINE_PTS, paintWinterPine(C.pineB, true), { res: 0.85, cross: true }),
-  H.printed(PINE_PTS, paintWinterPine(C.pineC, false), { res: 0.85, cross: true }),
+  H.printed(PINE_PTS, paintWinterPine('#3f5d30', true), { res: 0.85, cross: true }),
+  H.printed(PINE_PTS, paintWinterPine('#4e6f35', false), { res: 0.85, cross: true }),
+  H.printed(PINE_PTS, paintWinterPine('#2e4928', true), { res: 0.85, cross: true }),
+];
+const PINE_FLAT_MATS = [
+  H.printed(PINE_PTS, paintWinterPine('#456532', false), { res: 0.85 }),
+  H.printed(PINE_PTS, paintWinterPine('#35512a', true), { res: 0.85 }),
 ];
 const SHORT_PINE_MATS = [
-  H.printed(SHORT_PINE_PTS, paintWinterPine(C.pineA, true), { res: 0.85, cross: true }),
-  H.printed(SHORT_PINE_PTS, paintWinterPine(C.pineB, false), { res: 0.85, cross: true }),
+  H.printed(SHORT_PINE_PTS, paintWinterPine('#4e6f35', true), { res: 0.85, cross: true }),
+  H.printed(SHORT_PINE_PTS, paintWinterPine('#39562d', false), { res: 0.85 }),
 ];
-const BIRCH_PTS = roundTreeOutline(6.8, 4.1);
+const BIRCH_PTS = roundTreeOutline(6.8, 4.15);
 const BIRCH_MATS = [
-  H.printed(BIRCH_PTS, paintWinterBirch({ foliageHi: '#efc067', foliageLo: '#c48138', birch: true, berries: C.berryHi }), { res: 0.85, cross: true }),
-  H.printed(BIRCH_PTS, paintWinterBirch({ foliageHi: '#94bda8', foliageLo: '#538271', birch: true, berries: C.berryHi }), { res: 0.85, cross: true }),
-  H.printed(BIRCH_PTS, paintWinterBirch({ foliageHi: '#e9ad86', foliageLo: '#b96d52', birch: false, berries: C.goldHi }), { res: 0.85, cross: true }),
+  H.printed(BIRCH_PTS, paintWinterBirch({ foliageHi: '#d4be52', foliageLo: '#8c9237', leafCols: ['#c86b2c', '#e6b83e', '#768d34', '#b84f29'] }), { res: 0.85, cross: true }),
+  H.printed(BIRCH_PTS, paintWinterBirch({ foliageHi: '#6c9547', foliageLo: '#3a5d2c', leafCols: ['#537c36', '#88ad4c', '#40662e'], berries: '#d9442c' }), { res: 0.85, cross: true }),
+  H.printed(BIRCH_PTS, paintWinterBirch({ foliageHi: '#c8a649', foliageLo: '#7c6e2f', leafCols: ['#bd5a2b', '#dfa93a', '#6d8234'] }), { res: 0.85 }),
 ];
 const GIANT_MUSH_PTS = giantMushPts(3.2, 3.15, 0.48);
 const BELL_MUSH_PTS = giantMushPts(2.6, 3.4, 0.52);
+// Hero mushrooms keep 3D cross; medium & secondary mushrooms use clean single-plane flat cutouts!
 const MUSH_MATS = [
-  { pts: GIANT_MUSH_PTS, cross: true, mat: H.printed(GIANT_MUSH_PTS, paintAliceMush({ cap: C.berry, capHi: '#ea5246', spots: C.cream, stemH: 0.48, snowTip: true }), { res: 0.9, cross: true }) },
-  { pts: BELL_MUSH_PTS, cross: true, lantern: true, mat: H.printed(BELL_MUSH_PTS, paintAliceMush({ cap: C.amber, capHi: '#f8b24c', spots: '#fff4d4', stemH: 0.52, snowTip: true, lantern: true }), { res: 0.9, cross: true }) },
-  { pts: GIANT_MUSH_PTS, cross: true, mat: H.printed(GIANT_MUSH_PTS, paintAliceMush({ cap: C.teal, capHi: '#42bbb5', spots: C.goldHi, stemH: 0.48, snowTip: true }), { res: 0.9, cross: true }) },
+  { pts: GIANT_MUSH_PTS, cross: true, mat: H.printed(GIANT_MUSH_PTS, paintAliceMush({ cap: C.berry, capHi: '#ea5246', spots: C.cream, stemH: 0.48, snowTip: false }), { res: 0.9, cross: true }) },
+  { pts: BELL_MUSH_PTS, cross: false, lantern: true, mat: H.printed(BELL_MUSH_PTS, paintAliceMush({ cap: C.amber, capHi: '#f8b24c', spots: '#fff4d4', stemH: 0.52, snowTip: false, lantern: true }), { res: 0.9 }) },
+  { pts: GIANT_MUSH_PTS, cross: false, mat: H.printed(GIANT_MUSH_PTS, paintAliceMush({ cap: '#c9432b', capHi: '#e6633c', spots: '#fff6de', stemH: 0.48, snowTip: false }), { res: 0.9 }) },
   { pts: BELL_MUSH_PTS, cross: true, lantern: true, mat: H.printed(BELL_MUSH_PTS, paintAliceMush({ cap: C.plum, capHi: '#c46bbb', spots: C.cream, stemH: 0.52, snowTip: false, lantern: true }), { res: 0.9, cross: true }) },
-  { pts: GIANT_MUSH_PTS, cross: true, mat: H.printed(GIANT_MUSH_PTS, paintAliceMush({ cap: '#c42b28', capHi: '#e64d3d', spots: '#fff8e6', stemH: 0.48, snowTip: false }), { res: 0.9, cross: true }) },
+  { pts: GIANT_MUSH_PTS, cross: false, mat: H.printed(GIANT_MUSH_PTS, paintAliceMush({ cap: C.teal, capHi: '#42bbb5', spots: C.goldHi, stemH: 0.48, snowTip: false }), { res: 0.9 }) },
 ];
-const BUSH_MATS = [H.printed(snowBushPts, paintSnowBush(C.pineA), { res: 0.8 }), H.printed(snowBushPts, paintSnowBush('#2f6454'), { res: 0.8 })];
+const MUSH_CLUSTER_MAT = H.printed(mushClusterPiece[0], mushClusterPiece[1], { res: 0.92 });
+const BUSH_MATS = [H.printed(snowBushPts, paintSnowBush('#4d7743'), { res: 0.85 }), H.printed(snowBushPts, paintSnowBush('#3f6b4b'), { res: 0.85 })];
 const FERN_MAT = H.printed(fernPiece[0], fernPiece[1], { res: 0.92 });
 const BLOSSOM_MAT = H.printed(blossomPiece[0], blossomPiece[1], { res: 0.92 });
 const HOLLY_MAT = H.printed(hollyPiece[0], hollyPiece[1], { res: 0.92 });
@@ -1121,17 +1169,21 @@ const surpriseFriends = [];
 
 
 function putPine(x, z, bag, scale = 1, idx = 0) {
-  const h = H.popup(PINE_PTS, null, { materials: PINE_MATS[idx % PINE_MATS.length], x, z, cross: true, scale, sway: 0.22 });
-  if (idx % 3 !== 2) H.glowing(h.group);
+  const flat = idx % 2 === 1;
+  const mat = flat ? PINE_FLAT_MATS[idx % PINE_FLAT_MATS.length] : PINE_MATS[idx % PINE_MATS.length];
+  const h = H.popup(PINE_PTS, null, { materials: mat, x, z, cross: !flat, scale, sway: 0.22 });
+  if (idx % 3 === 0) H.glowing(h.group);
   bag.push(h);
 }
 function putShortPine(x, z, bag, scale = 0.78, idx = 0) {
-  const h = H.popup(SHORT_PINE_PTS, null, { materials: SHORT_PINE_MATS[idx % SHORT_PINE_MATS.length], x, z, cross: true, scale, sway: 0.26 });
-  if (idx % 2 === 0) H.glowing(h.group);
+  const flat = idx % 2 === 1;
+  const h = H.popup(SHORT_PINE_PTS, null, { materials: SHORT_PINE_MATS[idx % SHORT_PINE_MATS.length], x, z, cross: !flat, scale, sway: 0.26 });
+  if (!flat) H.glowing(h.group);
   bag.push(h);
 }
 function putBirch(x, z, bag, idx = 0, scale = 0.85) {
-  const h = H.popup(BIRCH_PTS, null, { materials: BIRCH_MATS[idx % BIRCH_MATS.length], x, z, cross: true, scale, sway: 0.24 });
+  const flat = idx % 3 === 2;
+  const h = H.popup(BIRCH_PTS, null, { materials: BIRCH_MATS[idx % BIRCH_MATS.length], x, z, cross: !flat, scale, sway: 0.24 });
   bag.push(h);
 }
 function putMush(x, z, bag, kind = 0, scale = 1) {
@@ -1140,6 +1192,7 @@ function putMush(x, z, bag, kind = 0, scale = 1) {
   if (spec.lantern) H.glowing(h.group);
   bag.push(h);
 }
+function putMushCluster(x, z, bag, scale = 0.88, yaw = 0) { bag.push(H.popup(mushClusterPiece[0], null, { materials: MUSH_CLUSTER_MAT, x, z, scale, yaw, sway: 0.16 })); }
 function putBush(x, z, bag, idx = 0, scale = 1) { bag.push(H.popup(snowBushPts, null, { materials: BUSH_MATS[idx % BUSH_MATS.length], x, z, scale, sway: 0.28 })); }
 function putFern(x, z, bag, scale = 0.82, yaw = 0) { bag.push(H.popup(fernPiece[0], null, { materials: FERN_MAT, x, z, scale, yaw, sway: 0.3 })); }
 function putBlossom(x, z, bag, scale = 0.78, yaw = 0) { bag.push(H.popup(blossomPiece[0], null, { materials: BLOSSOM_MAT, x, z, scale, yaw, sway: 0.26 })); }
@@ -1247,7 +1300,10 @@ for (const side of [-1, 1]) {
 
     if (i % 3 === 0) putFence(at(2.5), z - 1.4, bag, -side * 1.22, 0.83);
     if (i % 3 === 1) putAnimal(at(2.36), z - 1.35, bag, stumpPiece, STUMP_MAT, 0.86);
-    if (i % 3 === 2) putMush(at(2.6), z - 1.2, bag, i % 5, 0.84);
+    if (i % 3 === 2) {
+      if (i % 2 === 0) putMushCluster(at(2.55), z - 1.18, bag, between(0.82, 1.02), side * 0.12);
+      else putMush(at(2.6), z - 1.2, bag, i % 5, 0.84);
+    }
     if (i % 2 === 0) express.lantern(at(1.82), z - 0.45);
   }
   for (const z of [20, 8, -8]) {
@@ -1292,9 +1348,113 @@ putAnimal(CLR_X+3.42,-51.8,surpriseFriends,catPartyPiece,CAT_MAT,1.08,-.15);
 putAnimal(CLR_X-3.17,-51.8,surpriseFriends,fawnPiece,FAWN_MAT,1.12,.15);
 putAnimal(CLR_X+2.12,-48.35,surpriseFriends,foxPiece,FOX_MAT,.95,-.12);
 putAnimal(CLR_X-2.12,-48.35,surpriseFriends,rabbitPiece,RABBIT_MAT,1.11,.12);
+putMushCluster(CLR_X + 3.65, -49.5, villageProps, 0.92, -0.14);
 const forest = [...act1Forest,...act2Forest,...cakeWorldDeco];
-const wishes = [document.getElementById('birthday'),document.getElementById('luck')];
 const flash = document.getElementById('light');
+
+// ---- 9b. Real 3D Layered Pop-Up Papercraft Banner: "蘑菇，生日快乐" (弹起的叠纸样式!) -------------------------
+const birthdayPopup = new T.Group();
+birthdayPopup.position.set(CLR_X, 0.04, -43.2);
+birthdayPopup.visible = false;
+H.scene.add(birthdayPopup);
+
+const birthdayHinge = new T.Group();
+birthdayHinge.rotation.x = -Math.PI / 2;
+birthdayPopup.add(birthdayHinge);
+
+// Layer 1 (Back): Scalloped crimson-and-gold swallowtail ribbon backing card
+const backRibbonPts = [
+  [-4.15, 0.08], [-3.65, 0.98], [-4.15, 1.88], [-3.1, 1.88], [-2.55, 2.12],
+  [0, 2.22], [2.55, 2.12], [3.1, 1.88], [4.15, 1.88], [3.65, 0.98],
+  [4.15, 0.08], [3.1, 0.08], [2.4, 0.0], [-2.4, 0.0], [-3.1, 0.08],
+];
+const backRibbonCard = makeCard(backRibbonPts, {
+  paint: (P) => {
+    const { box } = P, { x0, y0, w, h } = box;
+    P.gradient('#c92a3c', '#8e192c', 0.14); P.felt(0.38);
+    P.layer((g) => {
+      g.strokeStyle = '#f5ca5a'; g.lineWidth = 0.085; g.lineJoin = 'round';
+      g.strokeRect(x0 + 0.56, y0 + 0.22, w - 1.12, h - 0.44);
+    }, '#f5ca5a', { lip: 0.4 });
+    P.innerShade(C.ink, { alpha: 0.28, blurPx: 5 });
+  },
+  paper: H.paper, thickness: 0.085, edgeWidth: 0.045, pxPerUnit: 68, seed: 301,
+});
+birthdayHinge.add(backRibbonCard);
+
+// Layer 2 (Middle, raised +0.16): Warm scalloped cream cardstock with crisp hand-painted "蘑菇，生日快乐" lettering!
+const midBannerPts = [
+  [-3.25, 0.22], [3.25, 0.22], [3.48, 0.55], [3.48, 1.56], [3.25, 1.9],
+  [0, 2.02], [-3.25, 1.9], [-3.48, 1.56], [-3.48, 0.55],
+];
+const midBannerCard = makeCard(midBannerPts, {
+  paint: (P) => {
+    const { box } = P, { x0, y0, w, h } = box;
+    P.gradient('#fffdf4', '#f6e4bc', 0.1); P.felt(0.32);
+    // Delicate inner gilded double-frame border
+    P.layer((g) => {
+      g.strokeStyle = '#dba53c'; g.lineWidth = 0.055;
+      g.beginPath(); g.roundRect(x0 + 0.18, y0 + 0.16, w - 0.36, h - 0.34, 0.22); g.stroke();
+      g.strokeStyle = '#c92a3c'; g.lineWidth = 0.025;
+      g.beginPath(); g.roundRect(x0 + 0.27, y0 + 0.24, w - 0.54, h - 0.5, 0.16); g.stroke();
+    }, '#dba53c', { lip: 0.28 });
+    // Crisp storybook calligraphy text "蘑菇，生日快乐" (drawn upright by flipping Y locally)
+    P.layer((g) => {
+      g.save();
+      g.translate(0, y0 + h * 0.51);
+      g.scale(1, -1);
+      g.font = '800 0.72px "Yuanti SC", "STYuanti-SC-Bold", "Hiragino Maru Gothic ProN", "YouYuan", "PingFang SC", sans-serif';
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      // Warm soft embossed paper drop shadow
+      g.fillStyle = 'rgba(218, 166, 62, 0.38)';
+      g.fillText('蘑菇，生日快乐', 0.03, 0.05);
+      // Rich crimson-berry main ink lettering
+      g.lineWidth = 0.045;
+      g.strokeStyle = '#fff9eb';
+      g.strokeText('蘑菇，生日快乐', 0, 0);
+      g.fillStyle = '#9b1f32';
+      g.fillText('蘑菇，生日快乐', 0, 0);
+      g.restore();
+    }, '#9b1f32', { lip: 0.32 });
+    P.innerShade('#8b6b3a', { alpha: 0.18, blurPx: 4 });
+  },
+  paper: H.paper, thickness: 0.085, edgeWidth: 0.045, pxPerUnit: 96, seed: 302,
+});
+midBannerCard.position.z = 0.17;
+birthdayHinge.add(midBannerCard);
+
+// Layer 3 (Front relief, raised +0.34): Pop-out die-cut mini spotted mushrooms, sage leaves & golden stars on both corners!
+const cornerDecoPiece = P2.drawnPiece((g) => {
+  const ink = (lw = 0.032) => { g.strokeStyle = '#28180e'; g.lineWidth = lw; g.lineJoin = 'round'; };
+  // Little sage leaves fan behind mushroom
+  for (const [lx, ly, rot, col] of [[-0.36, 0.36, 0.55, '#4b743f'], [0.34, 0.42, -0.5, '#68924d']]) {
+    g.save(); g.translate(lx, ly); g.rotate(rot);
+    g.fillStyle = col; g.beginPath(); g.ellipse(0, 0, 0.36, 0.17, 0, 0, Math.PI * 2); g.fill(); ink(0.025); g.stroke();
+    g.restore();
+  }
+  // Adorable mini red spotted woodcut mushroom
+  g.fillStyle = '#f4e0b8'; D.rect(g, -0.17, 0.02, 0.34, 0.58, 0.06); ink(0.028); g.strokeRect(-0.17, 0.02, 0.34, 0.58);
+  g.fillStyle = '#d93832'; g.beginPath(); g.arc(0, 0.56, 0.48, 0, Math.PI); g.closePath(); g.fill(); ink(0.03); g.stroke();
+  g.fillStyle = '#fff8e8';
+  D.ell(g, -0.2, 0.78, 0.09, 0.07); D.ell(g, 0.18, 0.82, 0.08, 0.065); D.ell(g, 0, 0.94, 0.07, 0.055);
+  // Perched golden 5-point star right beside the mushroom cap
+  g.fillStyle = '#ffd04f';
+  g.beginPath();
+  for (let k = 0; k < 10; k++) {
+    const a = (k / 10) * Math.PI * 2 + Math.PI / 2, r = k % 2 === 0 ? 0.25 : 0.11;
+    if (k === 0) g.moveTo(0.36 + Math.cos(a) * r, 0.88 + Math.sin(a) * r);
+    else g.lineTo(0.36 + Math.cos(a) * r, 0.88 + Math.sin(a) * r);
+  }
+  g.closePath(); g.fill(); ink(0.024); g.stroke();
+}, { w: 1.55, h: 1.4, res: 76, name: 'banner-mush-star' });
+const cornerDecoMat = H.printed(cornerDecoPiece[0], cornerDecoPiece[1], { res: 1.0 });
+for (const side of [-1, 1]) {
+  const deco = makeCard(cornerDecoPiece[0], { materials: cornerDecoMat, paper: H.paper, thickness: 0.06, edgeWidth: 0.035, seed: 305 + side });
+  deco.position.set(side * 3.18, 0.14, 0.34);
+  deco.scale.set(side * 0.92, 0.92, 1);
+  birthdayHinge.add(deco);
+}
 
 // ---- 10. Paper Life: Snowflakes + Golden Wonderland Sparkles ------------------------------------------------------
 const life = createLife({ scene: H.scene, camera: H.camera, heroHeight: 3.6, seed: 25, wind: [0.55, 0.3], box:{w:7,d:11,h:5.6} });
@@ -1440,11 +1600,15 @@ H.setCameraController((t, dt, ctx) => {
     }
   }
   for (let i=1;i<cakePedestalAct.length;i++) cakePedestalAct[i].group.visible=s>=34.9;
-  wishes.forEach((el,i)=>{
-    const u=smootherstep(i?47:43.2,i?47.8:44,s);
-    el.hidden=!u; el.style.opacity=String(u);
-    el.style.transform=`translate(-50%,${(1-u)*(i?35:-35)}%) scale(${.85+.15*u})`;
-  });
+  // Pop-up layered papercraft "蘑菇，生日快乐" banner hinges upright from the snow plaza with an elastic bounce!
+  const bu = smootherstep(42.8, 44.3, s);
+  birthdayPopup.visible = s >= 42.8;
+  if (birthdayPopup.visible) {
+    const bounce = Math.sin(bu * Math.PI) * 0.14 * (1 - bu * 0.45);
+    birthdayHinge.rotation.x = -Math.PI / 2 * (1 - bu) - 0.16 * bu + bounce;
+    const sc = 0.64 + 0.24 * bu;
+    birthdayPopup.scale.setScalar(sc);
+  }
   cakeHeartNode.visible = s >= 29.1;
   for (const { pivot, idx } of petalPivots) {
     const startT = 29.2 + idx * 0.12;
