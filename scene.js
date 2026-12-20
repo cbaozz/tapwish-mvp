@@ -366,7 +366,7 @@ lWingCard.scale.x = -1;
 leftWingPivot.add(lWingCard);
 
 butterflyRig.add(rightWingPivot, leftWingPivot);
-butterflyRig.scale.setScalar(0.88);
+butterflyRig.scale.setScalar(0.48);
 H.glowing(butterflyRig);
 H.scene.add(butterflyRig);
 // Warm traveling fairy light carried by the glowing butterfly!
@@ -1522,12 +1522,12 @@ function girlState(t) {
 function butterflyState(t) {
   const s = filmOn ? Math.min(FILM, Math.max(0, t)) : 0;
   const gs = girlState(s);
-  // Exact right-shoulder perch on the little girl's yellow coat/sleeve (clear of hat & wicker basket!)
-  const shX = gs.x + 0.72, shY = gs.y + 1.88, shZ = gs.z + 0.14;
-  let x, y, z, yaw = 0, flapHz = 24, flapAmp = 0.85, scale = 1.0;
+  // Exact right-shoulder perch on the little girl's yellow coat shoulder/sleeve
+  const shX = gs.x + 0.68, shY = gs.y + 1.56, shZ = gs.z + 0.14;
+  let x, y, z, yaw = 0, flapHz = 24, flapAmp = 0.85, scale = 0.46;
   if (!filmOn) {
-    // True wide establishing shot: glowing butterfly hovering high above the mossy woodcut forest canopy!
-    x = -4.2; y = 7.4; z = START_Z + 11.2; yaw = 0.55; flapHz = 18; flapAmp = 0.78; scale = 1.12;
+    // True wide establishing shot: delicate glowing butterfly hovering above the mossy woodcut forest canopy!
+    x = -4.2; y = 7.4; z = START_Z + 11.2; yaw = 0.55; flapHz = 18; flapAmp = 0.78; scale = 0.50;
   } else if (s < 7.8) {
     // Swoop from wide forest treetops through the trees right down onto the little girl's right shoulder!
     const u = smootherstep(0.0, 7.8, s);
@@ -1538,16 +1538,16 @@ function butterflyState(t) {
     yaw = 0.5 * (1 - u) + Math.cos(u * Math.PI * 2.0) * 0.45 * arc;
     flapHz = 24 - 16 * smootherstep(6.2, 7.8, s);
     flapAmp = 0.85 - 0.55 * smootherstep(6.4, 7.8, s);
-    scale = 1.12 - 0.34 * smootherstep(5.5, 7.8, s);
+    scale = 0.50 - 0.14 * smootherstep(5.5, 7.8, s);
   } else if (s < 10.6) {
-    // Tender moment: perched delicately right on the little girl's right shoulder with slow gentle wingbeats!
+    // Tender moment: dainty butterfly perched right on the little girl's right shoulder with gentle wingbeats!
     x = shX;
-    y = shY + Math.sin(s * 3.2) * 0.025;
+    y = shY + Math.sin(s * 3.2) * 0.02;
     z = shZ;
     yaw = 0.32 + Math.sin(s * 1.6) * 0.1;
     flapHz = 6.5;
     flapAmp = 0.28;
-    scale = 0.78;
+    scale = 0.36;
   } else if (s < 13.0) {
     // Joyful lift-off from her shoulder, dancing ahead to invite her into the woods!
     const u = smootherstep(10.6, 13.0, s);
@@ -1559,7 +1559,7 @@ function butterflyState(t) {
     yaw = Math.atan2(Math.cos(s * 2.3) * 1.4, -2.5) * u + 0.32 * (1 - u);
     flapHz = 10 + 16 * u;
     flapAmp = 0.32 + 0.53 * u;
-    scale = 0.78 + 0.22 * u;
+    scale = 0.36 + 0.10 * u;
   } else if (s < 28.0) {
     // Weaving playfully ahead of the little girl through the woodland & giant mushroom archway!
     const u = smootherstep(13.0, 28.0, s);
