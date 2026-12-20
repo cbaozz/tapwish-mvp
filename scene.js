@@ -7,7 +7,7 @@
 //   Act IV (38-55 s) Surprise birthday party — tabby kitten (party hat), spotted fawn (red bow), red fox (gift), white rabbit (star) pop up around the cake,
 //                    tender felt-piano Happy Birthday variation, cute rounded cards 「蘑菇，生日快乐」 & 「一切顺遂」
 // STOCK warm ivory cardstock #f5f2eb; 60 FPS phone-first shared templates & soft dynamic DOF eye-guiding
-import { village } from './village.js?v=3';
+import { village } from './village.js?v=4';
 import * as P2 from 'papercraft/lib/paperkit-2d.js';
 import { makeCard, prismFold, boxFold } from 'papercraft/lib/paperkit-3d.js';
 import { createLife } from 'papercraft/lib/paper-life.js';
@@ -107,19 +107,19 @@ const SCORE = {
   ],
 };
 
-// Base mood starts as crisp quiet winter-blue forest; dynamically warms into candlelit Cake World at t=24..31 s!
+// Base mood starts as soft mossy woodland meadow (matching reference); warms into candlelit Cake World at t=24..31 s!
 const MOODS = {
   winterForest: {
-    key: '#e8f1ff', ki: 2.2, dir: [-0.74, 0.94, 0.54],
-    fill: '#aac9ee', fi: 0.96,
-    sky: '#c6dcf2', skyG: '#6783a6', si: 0.76,
-    leak: '#47658a', wrap: 0.35, glow: 1.52, lamp: 5.0,
+    key: '#fff6e4', ki: 2.25, dir: [-0.74, 0.94, 0.54],
+    fill: '#c2d8bd', fi: 0.98,
+    sky: '#cfe0cb', skyG: '#6f8769', si: 0.78,
+    leak: '#5d7559', wrap: 0.35, glow: 1.5, lamp: 5.0,
     post: {
-      exposure: 1.0, contrast: 1.14, saturation: 1.14, greenDesat: 0.0,
-      tint: [0.99, 1.0, 1.02],
-      haze: '#b4cce4', hazeStart: 28, hazeEnd: 92, hazeAmount: 0.46,
-      shadowTint: '#435e86', shadowLift: 0.03,
-      vignette: 0.1, vignetteColor: '#223654',
+      exposure: 1.0, contrast: 1.12, saturation: 1.12, greenDesat: 0.0,
+      tint: [1.0, 1.0, 0.99],
+      haze: '#c6d6c1', hazeStart: 30, hazeEnd: 94, hazeAmount: 0.44,
+      shadowTint: '#485d45', shadowLift: 0.03,
+      vignette: 0.1, vignetteColor: '#253324',
       ao: 0.0, edgeLine: 0.25, edgeLineColor: '#2d221c',
     },
   },
@@ -127,13 +127,13 @@ const MOODS = {
 
 const isPhone = Math.min(innerWidth, innerHeight) < 520;
 const H = createHarness({
-  ground: C.ground, stock: '#f5f2eb',
+  ground: '#8fa983', stock: '#f5f2eb',
   bounds: { x0: -52, x1: 52, z0: -68, z1: 44 },
   view: { pitch: 45, dist: 28, target: [0, 1.9, START_Z - 1.5], fov: 26 },
   autoOpen: false, roam: true, crossTurn: 40, rotate: false,
   subject: [0, START_Z], focus: [0, 1.8, START_Z - 1.0],
   mood: 'winterForest', moods: MOODS,
-  light: { key: '#e8f1ff', fill: '#aac9ee', leak: '#47658a', shadowExtent: 34 },
+  light: { key: '#fff6e4', fill: '#c2d8bd', leak: '#5d7559', shadowExtent: 34 },
   lens: { taps: isPhone ? 5 : 8, maxBlur: 1.8, focusBand: 0.32, ramp: 0.28, ao: 0.0, sharpen: 0.38 },
 });
 
@@ -145,31 +145,51 @@ const ngon = (n, r) => Array.from({ length: n }, (_, i) => {
   return [Math.cos(a) * r, Math.sin(a) * r];
 });
 
-// ---- 1. Painterly Snow Forest -> Warm Candlelit Cake World Ground -------------------------------------------------
+// ---- 1. Painterly Mossy Woodland Meadow (reference-matched!) -> Subtle Trail -> Candlelit Cake & Snow Village -----
 H.printGround(({ g, ppu, X, Z, rnd: r, washes, torn, band, ribbon, drifts }) => {
-  washes([C.snowMid, C.snowLight, '#b4cce6', C.snowPure, '#c5d9ed']);
-  // Soft blue-white snowdrifts along the forest stretch (z: +34 .. -18)
-  for (let z = -20; z <= 34; z += 10) {
-    const cx = pathX(z) + (z % 20 === 0 ? -8.5 : 8.5);
+  // Soft watercolor mossy-sage meadow floor just like the reference woodland image!
+  washes(['#8fa983', '#9bb48f', '#829c77', '#a7be98', '#8aa47e']);
+  // Soft mottled mossy meadow glades & gentle grass washes along the forest stretch (z: +38 .. -20)
+  for (let z = -18; z <= 36; z += 9) {
+    const cx = pathX(z) + (z % 18 === 0 ? -7.5 : 7.5);
     const bank = [];
     for (let i = 0; i < 24; i++) {
       const a = (i / 24) * Math.PI * 2, w = 1 + 0.14 * Math.sin(a * 3 + z);
-      bank.push([cx + Math.cos(a) * 8.2 * w, z + Math.sin(a) * 5.0 * w]);
+      bank.push([cx + Math.cos(a) * 8.6 * w, z + Math.sin(a) * 5.2 * w]);
     }
-    torn(bank, P2.rgba(C.snowPure, 0.72), 'rgba(255,255,255,0.88)');
+    torn(bank, 'rgba(170, 194, 152, 0.36)', 'rgba(218, 232, 202, 0.28)');
   }
-  // Subtle frost-mint woodland moss under giant mushroom groves
-  for (const [mx, mz, rad] of [[-5, 16, 4.8], [5.2, 6, 5.0], [-5.2, -5, 5.4], [5.0, -14, 5.0]]) {
+  // Deeper velvety moss patches tucked beneath mushroom & pine groves
+  for (const [mx, mz, rad] of [[-5, 16, 5.0], [5.2, 6, 5.2], [-5.2, -5, 5.5], [5.0, -14, 5.2]]) {
     const p = [];
     for (let i = 0; i < 20; i++) {
       const a = (i / 20) * Math.PI * 2, w = 1 + 0.15 * Math.sin(a * 4 + mz);
       p.push([pathX(mz) + mx + Math.cos(a) * rad * w, mz + Math.sin(a) * rad * 0.78 * w]);
     }
-    torn(p, 'rgba(176, 206, 198, 0.4)', 'rgba(245, 250, 255, 0.65)');
+    torn(p, 'rgba(104, 134, 92, 0.32)', 'rgba(166, 190, 148, 0.24)');
   }
-  // Winding cream snowy footpath from forest start into the secret Cake World clearing
-  torn(band(pathX, (z) => 1.22 + Math.sin(z * 0.35) * 0.1, CAKE_Z + 4, START_Z + 8), C.path, 'rgba(255,252,245,0.92)');
-  ribbon(pathX, 0.56, P2.rgba(C.pathWarm, 0.56), CAKE_Z + 4, START_Z + 8, 0.15);
+  // Delicate pale cream woodland wildflower & clover specks scattered softly across the meadow (reference detail!)
+  g.save();
+  for (let i = 0; i < 520; i++) {
+    const wx = -26 + r() * 52, wz = -20 + r() * 58;
+    g.fillStyle = i % 3 === 0 ? 'rgba(250, 248, 224, 0.45)' : 'rgba(196, 214, 174, 0.4)';
+    g.beginPath();
+    g.arc(X(wx), Z(wz), (0.06 + r() * 0.08) * ppu, 0, Math.PI * 2);
+    g.fill();
+  }
+  g.restore();
+
+  // Whisper-soft faded forest trail (no hard bright road — blends organically into the mossy woodland!)
+  ribbon(pathX, 1.38, 'rgba(212, 220, 186, 0.22)', CAKE_Z + 4, START_Z + 8, 0.14);
+  ribbon(pathX, 0.72, 'rgba(232, 234, 206, 0.18)', CAKE_Z + 4, START_Z + 8, 0.12);
+
+  // Soft misty winter-snow transition into the far Christmas railway village (z < -42)
+  const snowField = [];
+  for (let i = 0; i < 36; i++) {
+    const a = (i / 36) * Math.PI * 2, w = 1 + 0.08 * Math.sin(a * 5);
+    snowField.push([CLR_X + Math.cos(a) * 28 * w, -56 + Math.sin(a) * 18 * w]);
+  }
+  torn(snowField, '#e8f1fa', 'rgba(255, 255, 255, 0.92)');
 
   // Warm golden candlelit secret clearing in the Cake World (z = -24 .. -48)
   const clearing = [];
@@ -1469,30 +1489,31 @@ let filmOn = false;
 function girlState(t) {
   const s = filmOn ? Math.min(FILM, Math.max(0, t)) : 0;
   let z, x, y = 0, rock = 0;
-  if (s < 12.5) {
-    // Act I: Calm lonely stroll in winter snow (z = 24 -> 16), pausing playfully when the butterfly greets her at t=6..10s
-    const u = smootherstep(4.2, 7.5, s) * 0.55 + smootherstep(9.2, 12.5, s) * 0.45;
-    z = START_Z + (16.0 - START_Z) * u;
+  if (s < 11.2) {
+    // Act I: Little girl waits quietly in the mossy woodland clearing while the butterfly finds her and lands on her shoulder (s=7.8..10.6)!
+    z = START_Z;
     x = pathX(z);
-    const moving = (s > 4.2 && s < 7.5) || (s > 9.2 && s < 12.5);
-    y = moving ? Math.abs(Math.sin(s * 5.2)) * 0.16 : Math.abs(Math.sin(s * 2.5)) * 0.04;
-    rock = moving ? Math.sin(s * 5.2) * 0.05 : Math.sin(s * 2.4) * 0.025;
+    const greet = smootherstep(7.8, 8.6, s) * (1 - smootherstep(10.0, 10.9, s));
+    y = greet * Math.abs(Math.sin(s * 6.0)) * 0.14 + (1 - greet) * Math.abs(Math.sin(s * 2.2)) * 0.03;
+    rock = greet * Math.sin(s * 5.2) * 0.06 + (1 - greet) * Math.sin(s * 2.0) * 0.02;
   } else if (s < 28.0) {
-    // Act II: Joyful eager chase after the butterfly through giant mushrooms & archway (z = 16 -> CAKE_Z + 10.2)
-    const u = smootherstep(12.5, 28.0, s);
-    z = 16.0 + ((CAKE_Z + 10.2) - 16.0) * u;
-    x = pathX(z)+(CLR_X-pathX(z))*smootherstep(23,28,s);
-    y = Math.abs(Math.sin(s * 7.6)) * 0.28;
-    rock = Math.sin(s * 7.6) * 0.085;
+    // Act II: Following the butterfly weaving joyfully through the mossy woodcut forest & archway (z = START_Z -> CAKE_Z + 10.2)
+    const u = smootherstep(11.2, 28.0, s);
+    z = START_Z + ((CAKE_Z + 10.2) - START_Z) * u;
+    const approach = smootherstep(23.5, 28.0, s);
+    const weave = Math.sin(u * Math.PI * 3.0) * 0.65 * (1 - approach) * smootherstep(0, 0.15, u);
+    x = pathX(z) * (1 - approach) + CLR_X * approach + weave;
+    y = Math.abs(Math.sin(s * 7.4)) * 0.25;
+    rock = Math.sin(s * 7.4) * 0.08;
   } else {
     // Walk up the gilded steps and through the two pierced walls.
-    const walk = smootherstep(31,38,s);
-    z = CAKE_Z+10.2 - 27.2*walk;
+    const walk = smootherstep(31, 38, s);
+    z = CAKE_Z + 10.2 - 27.2 * walk;
     x = CLR_X;
-    const floor = 2.24*smootherstep(8.9,5.35,z-CAKE_Z)*smootherstep(-9,-5.4,z-CAKE_Z);
-    const cheerStep = Math.sin(walk*Math.PI);
+    const floor = 2.24 * smootherstep(8.9, 5.35, z - CAKE_Z) * smootherstep(-9, -5.4, z - CAKE_Z);
+    const cheerStep = Math.sin(walk * Math.PI);
     const cheer = smootherstep(38.0, 39.0, s) * (1 - smootherstep(43.2, 45.0, s));
-    y = floor + cheerStep*Math.abs(Math.sin(s*8.8))*.19 + cheer * Math.abs(Math.sin(s * 8.4)) * 0.36 + (1 - cheer) * Math.abs(Math.sin(s * 2.4)) * 0.05;
+    y = floor + cheerStep * Math.abs(Math.sin(s * 8.8)) * 0.19 + cheer * Math.abs(Math.sin(s * 8.4)) * 0.36 + (1 - cheer) * Math.abs(Math.sin(s * 2.4)) * 0.05;
     rock = cheer * Math.sin(s * 8.4) * 0.09 + (1 - cheer) * Math.sin(s * 2.2) * 0.025;
   }
   return { x, y, z, rock };
@@ -1501,67 +1522,108 @@ function girlState(t) {
 function butterflyState(t) {
   const s = filmOn ? Math.min(FILM, Math.max(0, t)) : 0;
   const gs = girlState(s);
-  let x, y, z, yaw = 0, flapHz = 26;
+  // Exact right-shoulder perch on the little girl's yellow coat/sleeve (clear of hat & wicker basket!)
+  const shX = gs.x + 0.72, shY = gs.y + 1.88, shZ = gs.z + 0.14;
+  let x, y, z, yaw = 0, flapHz = 24, flapAmp = 0.85, scale = 1.0;
   if (!filmOn) {
-    // Suspenseful Gate cover pose: hovering warmly right ahead of the little girl!
-    x = pathX(START_Z - 2.4) + 1.05; y = 2.85; z = START_Z - 2.4; yaw = 0.5;
-  } else if (s < 5.8) {
-    // Fluttering gently in from upper-right foreground into her path
-    const u = smootherstep(0, 5.8, s);
-    x = gs.x + 1.05 * (1 - u) + Math.sin(s * 2.1) * 0.55
-      -1.8*smootherstep(0,1.1,s)*(1-smootherstep(1.4,2.5,s));
-    y = 2.85 + Math.sin(s * 3.8) * 0.25 + Math.sin(u*Math.PI);
-    z = gs.z - 2.4 - .3*u;
-    yaw = Math.cos(s * 2.1) * 0.6;
-  } else if (s < 12.5) {
-    // Dances playfully around her hat to beckon her forward!
-    const a = (s - 5.8) * 1.45;
-    x = gs.x + Math.sin(a) * 1.65;
-    y = 2.95 + Math.sin(s * 3.5) * 0.35;
-    z = gs.z - 1.6 - Math.cos(a) * 1.1;
-    yaw = a + 0.5;
+    // True wide establishing shot: glowing butterfly hovering high above the mossy woodcut forest canopy!
+    x = -4.2; y = 7.4; z = START_Z + 11.2; yaw = 0.55; flapHz = 18; flapAmp = 0.78; scale = 1.12;
+  } else if (s < 7.8) {
+    // Swoop from wide forest treetops through the trees right down onto the little girl's right shoulder!
+    const u = smootherstep(0.0, 7.8, s);
+    const arc = Math.sin(u * Math.PI);
+    x = -4.2 * (1 - u) + shX * u + Math.sin(u * Math.PI * 2.0) * 1.9 * arc;
+    y = 7.4 * (1 - u) + shY * u + arc * 0.65 + Math.sin(s * 3.8) * 0.18 * (1 - u);
+    z = (START_Z + 11.2) * (1 - u) + shZ * u;
+    yaw = 0.5 * (1 - u) + Math.cos(u * Math.PI * 2.0) * 0.45 * arc;
+    flapHz = 24 - 16 * smootherstep(6.2, 7.8, s);
+    flapAmp = 0.85 - 0.55 * smootherstep(6.4, 7.8, s);
+    scale = 1.12 - 0.34 * smootherstep(5.5, 7.8, s);
+  } else if (s < 10.6) {
+    // Tender moment: perched delicately right on the little girl's right shoulder with slow gentle wingbeats!
+    x = shX;
+    y = shY + Math.sin(s * 3.2) * 0.025;
+    z = shZ;
+    yaw = 0.32 + Math.sin(s * 1.6) * 0.1;
+    flapHz = 6.5;
+    flapAmp = 0.28;
+    scale = 0.78;
+  } else if (s < 13.0) {
+    // Joyful lift-off from her shoulder, dancing ahead to invite her into the woods!
+    const u = smootherstep(10.6, 13.0, s);
+    const leadZ = gs.z - 3.6;
+    const leadX = pathX(leadZ) + Math.sin(s * 2.3) * 1.45;
+    x = shX * (1 - u) + leadX * u;
+    y = shY * (1 - u) + (2.75 + Math.sin(s * 3.8) * 0.35) * u + Math.sin(u * Math.PI) * 0.65;
+    z = shZ * (1 - u) + leadZ * u;
+    yaw = Math.atan2(Math.cos(s * 2.3) * 1.4, -2.5) * u + 0.32 * (1 - u);
+    flapHz = 10 + 16 * u;
+    flapAmp = 0.32 + 0.53 * u;
+    scale = 0.78 + 0.22 * u;
   } else if (s < 28.0) {
-    // Leads her in an enchanting S-curve through the giant mushroom forest & archway!
-    const u = smootherstep(12.5, 28.0, s);
-    z = gs.z - 3.6 - Math.sin(u * Math.PI) * 1.2;
-    const lead=smootherstep(12.5,13.75,s);
-    const approach=smootherstep(23,28,s);
-    x = (1-lead)*(gs.x+Math.sin((s-5.8)*1.45)*1.65)
-      +lead*(pathX(z)*(1-approach)+CLR_X*approach+Math.sin(s*2.4)*1.35);
+    // Weaving playfully ahead of the little girl through the woodland & giant mushroom archway!
+    const u = smootherstep(13.0, 28.0, s);
+    const approach = smootherstep(23.0, 28.0, s);
+    z = gs.z - 3.6 - Math.sin(u * Math.PI) * 1.0;
+    x = (pathX(z) * (1 - approach) + CLR_X * approach) + Math.sin(s * 2.3) * (1.55 - approach * 0.45);
     y = 2.65 + Math.sin(s * 3.6) * 0.45 + smootherstep(24, 27.5, s) * 1.1;
-    yaw = Math.atan2(Math.cos(s * 2.4) * 1.35, -2.5);
+    yaw = Math.atan2(Math.cos(s * 2.3) * 1.5, -2.5);
   } else if (s < 36.5) {
-    const enter=smootherstep(29,32.6,s);
-    x=CLR_X+Math.sin(s*2.4)*(1.4-enter*.92);
-    z=gs.z-3.6;
-    y=3.75+1.05*enter+.19*Math.sin(s*3.8);
-    yaw=.4*Math.sin(s*2);
+    const enter = smootherstep(29, 32.6, s);
+    x = CLR_X + Math.sin(s * 2.4) * (1.4 - enter * 0.92);
+    z = gs.z - 3.6;
+    y = 3.75 + 1.05 * enter + 0.19 * Math.sin(s * 3.8);
+    yaw = 0.4 * Math.sin(s * 2);
   } else {
-    x=CLR_X+1.5*Math.sin(s*1.3); y=4.3+.38*Math.sin(s*2.2); z=gs.z-1.4;
-    yaw=.28; flapHz=13;
+    x = CLR_X + 1.5 * Math.sin(s * 1.3); y = 4.3 + 0.38 * Math.sin(s * 2.2); z = gs.z - 1.4;
+    yaw = 0.28; flapHz = 13; flapAmp = 0.7;
   }
-  return { x, y, z, yaw, flapHz };
+  return { x, y, z, yaw, flapHz, flapAmp, scale };
 }
 
-// Smooth color interpolation for Cool Winter Forest -> Warm Golden Candlelit Cake World!
-const colKeyCool = new T.Color('#e8f1ff'), colKeyWarm = new T.Color('#ffebc8');
-const colFillCool = new T.Color('#aac9ee'), colFillWarm = new T.Color('#f0c898');
-const colHazeCool = new T.Color('#b4cce4'), colHazeWarm = new T.Color('#e8d2b2');
-const colSkyCool = new T.Color('#c6dcf2'), colSkyWarm = new T.Color('#f0dcc0');
+// Smooth color interpolation for Soft Mossy Woodland Meadow -> Warm Golden Candlelit Cake World!
+const colKeyCool = new T.Color('#fff6e4'), colKeyWarm = new T.Color('#ffebc8');
+const colFillCool = new T.Color('#c2d8bd'), colFillWarm = new T.Color('#f0c898');
+const colHazeCool = new T.Color('#c6d6c1'), colHazeWarm = new T.Color('#e8d2b2');
+const colSkyCool = new T.Color('#cfe0cb'), colSkyWarm = new T.Color('#f0dcc0');
 const tmpColor = new T.Color();
 
 const cam = (t) => {
   const s = filmOn ? Math.min(FILM, Math.max(0, t)) : 0;
   const gs = girlState(s);
-  const look = -smootherstep(.1,1.25,s)+2*smootherstep(1.35,3,s)-smootherstep(3.15,4.35,s);
-  const cake=smootherstep(22,28,s);
-  const entry=smootherstep(31,35,s);
-  const party=smootherstep(35,39,s);
-  const dx=look*2.4;
-  const tgt=[gs.x+dx, 2.85+cake*1.06+party*.9,gs.z-3.3-cake*2.1];
-  const pos=[gs.x+dx*.3, 12.5+cake*4.8-12.1*entry+7.6*party,gs.z+20+cake*14-21*entry+19*party];
-  const dist=Math.hypot(...pos.map((v,i)=>v-tgt[i]));
-  return {tgt,pos,dist,yaw:0,pitchDeg:20,focus:[gs.x,2,gs.z],focusBand:.95,maxBlur:1.7};
+  const bs = butterflyState(s);
+
+  // Act I cinematic progression:
+  //   1) True wide establishing vista discovering the glowing butterfly high above the mossy woods (s = 0 .. 2.4)
+  //   2) Glide smoothly along the butterfly's POV down through the trees toward the little girl (s = 2.4 .. 8.2)
+  //   3) Intimate close-up as butterfly perches delicately on her right shoulder (s = 8.2 .. 10.8)
+  //   4) Pull back and weave gracefully through the mossy woodland behind girl & butterfly (s = 10.8 .. 28)
+  const pov = smootherstep(0.3, 4.4, s);
+  const land = smootherstep(6.0, 8.6, s);
+  const weave = smootherstep(10.6, 14.8, s);
+  const cake = smootherstep(22, 28, s);
+  const entry = smootherstep(31, 35, s);
+  const party = smootherstep(35, 39, s);
+
+  const widePos = [-6.4, 21.5, START_Z + 36.5];
+  const wideTgt = [-3.6, 6.2, START_Z + 7.2];
+
+  const bPovPos = [bs.x * 0.78 + 0.55 * land, 6.0 + (1 - land) * 4.2, bs.z + 11.2 + (1 - land) * 4.8];
+  const bPovTgt = [bs.x * (1 - land * 0.45) + gs.x * (land * 0.45), bs.y * (1 - land * 0.15) + 1.95 * (land * 0.15), bs.z - 1.2];
+
+  const act1Pos = widePos.map((v, i) => v * (1 - pov) + bPovPos[i] * pov);
+  const act1Tgt = wideTgt.map((v, i) => v * (1 - pov) + bPovTgt[i] * pov);
+
+  // Woodland adventure weave -> Cake World -> Railway Village Finale
+  const swayX = Math.sin(s * 0.95) * 1.15 * (1 - cake);
+  const advTgt = [gs.x + swayX * 0.55, 2.85 + cake * 1.06 + party * 0.9, gs.z - 3.3 - cake * 2.1];
+  const advPos = [gs.x + swayX, 12.2 + cake * 5.1 - 12.1 * entry + 7.6 * party, gs.z + 19.8 + cake * 14.2 - 21 * entry + 19 * party];
+
+  const tgt = act1Tgt.map((v, i) => v * (1 - weave) + advTgt[i] * weave);
+  const pos = act1Pos.map((v, i) => v * (1 - weave) + advPos[i] * weave);
+  const dist = Math.hypot(...pos.map((v, i) => v - tgt[i]));
+  const focus = s < 8.5 ? [bs.x, bs.y, bs.z] : [gs.x, 2, gs.z];
+  return { tgt, pos, dist, yaw: 0, pitchDeg: 20, focus, focusBand: 0.95, maxBlur: 1.7 };
 };
 
 const continuity = checkContinuity(cam, { duration: FILM, fps: 30, maxPosStep: 2.2, maxDistStep: 2.0 });
@@ -1578,7 +1640,8 @@ H.setCameraController((t, dt, ctx) => {
   const bs = butterflyState(t);
   butterflyRig.position.set(bs.x, bs.y, bs.z);
   butterflyRig.rotation.y = bs.yaw;
-  const flap = Math.sin((filmOn ? t : performance.now() * 0.001) * bs.flapHz) * 0.85;
+  butterflyRig.scale.setScalar(bs.scale ?? 1.0);
+  const flap = Math.sin((filmOn ? t : performance.now() * 0.001) * bs.flapHz) * (bs.flapAmp ?? 0.85);
   rightWingPivot.rotation.z = 0.22 + flap;
   leftWingPivot.rotation.z = -(0.22 + flap);
 
@@ -1590,13 +1653,14 @@ H.setCameraController((t, dt, ctx) => {
   flash.style.opacity=String(smootherstep(34.3,34.89,s)*(1-smootherstep(34.94,35.65,s)));
   for (const h of villageProps) h.group.visible=s>=34.9;
   for (const h of surpriseFriends) h.group.visible=s>=38;
+  const refZ = s < 10.5 ? Math.max(gs.z, bs.z) : gs.z;
   for (const h of forest) {
-    const dz=h.z-gs.z;
-    h.group.visible=dz<6 && dz> -48 && s<34.9;
-    if(h.group.visible) {
-      // Part the foreground as it passes the lens, preserving sight of the girl on bends.
-      const side=Math.sign(h.x-pathX(h.z));
-      h.group.position.x=h.x+side*6*smootherstep(.4,6,dz);
+    const dz = h.z - refZ;
+    h.group.visible = dz < 7.5 && dz > -48 && s < 34.9;
+    if (h.group.visible) {
+      // Part the foreground as it passes the lens, preserving sight of the butterfly & girl on bends.
+      const side = Math.sign(h.x - pathX(h.z));
+      h.group.position.x = h.x + side * 6 * smootherstep(0.6, 7.2, dz);
     }
   }
   for (let i=1;i<cakePedestalAct.length;i++) cakePedestalAct[i].group.visible=s>=34.9;
