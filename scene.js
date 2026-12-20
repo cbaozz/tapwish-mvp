@@ -1372,9 +1372,9 @@ putMushCluster(CLR_X + 3.65, -49.5, villageProps, 0.92, -0.14);
 const forest = [...act1Forest,...act2Forest,...cakeWorldDeco];
 const flash = document.getElementById('light');
 
-// ---- 9b. Real 3D Layered Pop-Up Papercraft Banner: "蘑菇，生日快乐" (弹起的叠纸样式!) -------------------------
+// ---- 9b. Real 3D Fanned Vintage Playing Cards & Papercraft Roses: 「生日快乐」 (爱丽丝复古卡牌叠纸!) -------------
 const birthdayPopup = new T.Group();
-birthdayPopup.position.set(CLR_X, 0.04, -43.2);
+birthdayPopup.position.set(CLR_X, 0.04, -43.0);
 birthdayPopup.visible = false;
 H.scene.add(birthdayPopup);
 
@@ -1382,98 +1382,239 @@ const birthdayHinge = new T.Group();
 birthdayHinge.rotation.x = -Math.PI / 2;
 birthdayPopup.add(birthdayHinge);
 
-// Layer 1 (Back): Scalloped crimson-and-gold swallowtail ribbon backing card
-const backRibbonPts = [
-  [-4.15, 0.08], [-3.65, 0.98], [-4.15, 1.88], [-3.1, 1.88], [-2.55, 2.12],
-  [0, 2.22], [2.55, 2.12], [3.1, 1.88], [4.15, 1.88], [3.65, 0.98],
-  [4.15, 0.08], [3.1, 0.08], [2.4, 0.0], [-2.4, 0.0], [-3.1, 0.08],
-];
-const backRibbonCard = makeCard(backRibbonPts, {
-  paint: (P) => {
-    const { box } = P, { x0, y0, w, h } = box;
-    P.gradient('#c92a3c', '#8e192c', 0.14); P.felt(0.38);
-    P.layer((g) => {
-      g.strokeStyle = '#f5ca5a'; g.lineWidth = 0.085; g.lineJoin = 'round';
-      g.strokeRect(x0 + 0.56, y0 + 0.22, w - 1.12, h - 0.44);
-    }, '#f5ca5a', { lip: 0.4 });
-    P.innerShade(C.ink, { alpha: 0.28, blurPx: 5 });
-  },
-  paper: H.paper, thickness: 0.085, edgeWidth: 0.045, pxPerUnit: 68, seed: 301,
-});
-birthdayHinge.add(backRibbonCard);
+// Rounded vintage playing-card polygon helper (origin at bottom center so cards fan cleanly from base!)
+function playingCardPts(w, h, r = 0.18) {
+  const hw = w / 2, pts = [];
+  const arc = (cx, cy, a0, a1) => {
+    for (let i = 0; i <= 4; i++) {
+      const a = a0 + (a1 - a0) * (i / 4);
+      pts.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]);
+    }
+  };
+  arc(-hw + r, r, Math.PI, Math.PI * 1.5);
+  arc(hw - r, r, Math.PI * 1.5, Math.PI * 2);
+  arc(hw - r, h - r, 0, Math.PI * 0.5);
+  arc(-hw + r, h - r, Math.PI * 0.5, Math.PI);
+  return pts;
+}
 
-// Layer 2 (Middle, raised +0.16): Warm scalloped cream cardstock with crisp hand-painted "蘑菇，生日快乐" lettering!
-const midBannerPts = [
-  [-3.25, 0.22], [3.25, 0.22], [3.48, 0.55], [3.48, 1.56], [3.25, 1.9],
-  [0, 2.02], [-3.25, 1.9], [-3.48, 1.56], [-3.48, 0.55],
-];
-const midBannerCard = makeCard(midBannerPts, {
-  paint: (P) => {
-    const { box } = P, { x0, y0, w, h } = box;
-    P.gradient('#fffdf4', '#f6e4bc', 0.1); P.felt(0.32);
-    // Delicate inner gilded double-frame border
-    P.layer((g) => {
-      g.strokeStyle = '#dba53c'; g.lineWidth = 0.055;
-      g.beginPath(); g.roundRect(x0 + 0.18, y0 + 0.16, w - 0.36, h - 0.34, 0.22); g.stroke();
-      g.strokeStyle = '#c92a3c'; g.lineWidth = 0.025;
-      g.beginPath(); g.roundRect(x0 + 0.27, y0 + 0.24, w - 0.54, h - 0.5, 0.16); g.stroke();
-    }, '#dba53c', { lip: 0.28 });
-    // Crisp storybook calligraphy text "蘑菇，生日快乐" (drawn upright by flipping Y locally)
-    P.layer((g) => {
-      g.save();
-      g.translate(0, y0 + h * 0.51);
-      g.scale(1, -1);
-      g.font = '800 0.72px "Yuanti SC", "STYuanti-SC-Bold", "Hiragino Maru Gothic ProN", "YouYuan", "PingFang SC", sans-serif';
-      g.textAlign = 'center';
-      g.textBaseline = 'middle';
-      // Warm soft embossed paper drop shadow
-      g.fillStyle = 'rgba(218, 166, 62, 0.38)';
-      g.fillText('蘑菇，生日快乐', 0.03, 0.05);
-      // Rich crimson-berry main ink lettering
-      g.lineWidth = 0.045;
-      g.strokeStyle = '#fff9eb';
-      g.strokeText('蘑菇，生日快乐', 0, 0);
-      g.fillStyle = '#9b1f32';
-      g.fillText('蘑菇，生日快乐', 0, 0);
-      g.restore();
-    }, '#9b1f32', { lip: 0.32 });
-    P.innerShade('#8b6b3a', { alpha: 0.18, blurPx: 4 });
-  },
-  paper: H.paper, thickness: 0.085, edgeWidth: 0.045, pxPerUnit: 96, seed: 302,
-});
-midBannerCard.position.z = 0.17;
-birthdayHinge.add(midBannerCard);
+// Helper to draw crisp playing-card suit symbols (drawn in upright flipped-Y local space!)
+function drawSuit(g, suit, cx, cy, s, col) {
+  g.save();
+  g.translate(cx, cy);
+  g.fillStyle = col;
+  if (suit === 'heart') {
+    g.beginPath();
+    g.moveTo(0, s * 0.95);
+    g.bezierCurveTo(-s * 1.15, s * 0.15, -s * 1.05, -s * 0.95, 0, -s * 0.32);
+    g.bezierCurveTo(s * 1.05, -s * 0.95, s * 1.15, s * 0.15, 0, s * 0.95);
+    g.closePath(); g.fill();
+  } else if (suit === 'diamond') {
+    g.beginPath();
+    g.moveTo(0, -s); g.lineTo(s * 0.78, 0); g.lineTo(0, s); g.lineTo(-s * 0.78, 0);
+    g.closePath(); g.fill();
+  } else if (suit === 'spade') {
+    g.beginPath();
+    g.moveTo(0, -s * 0.95);
+    g.bezierCurveTo(s * 1.05, -s * 0.05, s * 0.95, s * 0.78, 0, s * 0.32);
+    g.bezierCurveTo(-s * 0.95, s * 0.78, -s * 1.05, -s * 0.05, 0, -s * 0.95);
+    g.closePath(); g.fill();
+    g.beginPath(); g.moveTo(-s * 0.28, s * 0.88); g.lineTo(0, s * 0.24); g.lineTo(s * 0.28, s * 0.88); g.closePath(); g.fill();
+  } else {
+    // Club
+    for (const [ox, oy] of [[0, -s * 0.42], [-s * 0.44, s * 0.16], [s * 0.44, s * 0.16]]) {
+      g.beginPath(); g.arc(ox, oy, s * 0.38, 0, Math.PI * 2); g.fill();
+    }
+    g.beginPath(); g.moveTo(-s * 0.24, s * 0.88); g.lineTo(0, s * 0.18); g.lineTo(s * 0.24, s * 0.88); g.closePath(); g.fill();
+  }
+  g.restore();
+}
 
-// Layer 3 (Front relief, raised +0.34): Pop-out die-cut mini spotted mushrooms, sage leaves & golden stars on both corners!
-const cornerDecoPiece = P2.drawnPiece((g) => {
-  const ink = (lw = 0.032) => { g.strokeStyle = '#28180e'; g.lineWidth = lw; g.lineJoin = 'round'; };
-  // Little sage leaves fan behind mushroom
-  for (const [lx, ly, rot, col] of [[-0.36, 0.36, 0.55, '#4b743f'], [0.34, 0.42, -0.5, '#68924d']]) {
+// Helper to draw a tiny gilded royal crown (matching the Alice playing cards!)
+function drawCrown(g, cx, cy, s) {
+  g.save();
+  g.translate(cx, cy);
+  g.fillStyle = '#e8b33c';
+  g.strokeStyle = '#6b4514';
+  g.lineWidth = s * 0.08;
+  g.lineJoin = 'round';
+  g.beginPath();
+  g.moveTo(-s * 0.92, s * 0.45);
+  g.lineTo(-s * 1.05, -s * 0.48);
+  g.lineTo(-s * 0.42, -s * 0.02);
+  g.lineTo(0, -s * 0.68);
+  g.lineTo(s * 0.42, -s * 0.02);
+  g.lineTo(s * 1.05, -s * 0.48);
+  g.lineTo(s * 0.92, s * 0.45);
+  g.closePath();
+  g.fill(); g.stroke();
+  // Velvet ruby band & pearl tips
+  g.fillStyle = '#c82636';
+  g.fillRect(-s * 0.86, s * 0.18, s * 1.72, s * 0.22);
+  g.fillStyle = '#fff8df';
+  for (const [px, py] of [[-s * 1.05, -s * 0.54], [0, -s * 0.74], [s * 1.05, -s * 0.54]]) {
+    g.beginPath(); g.arc(px, py, s * 0.12, 0, Math.PI * 2); g.fill();
+  }
+  g.restore();
+}
+
+function makePlayingCard({ w, h, rank, suit, color, hero = false, seed = 310 }) {
+  const pts = playingCardPts(w, h, 0.16);
+  return makeCard(pts, {
+    paint: (P) => {
+      const { box } = P, { x0, y0, w: bw, h: bh } = box;
+      // Aged warm vintage ivory parchment paper + felt grain
+      P.gradient('#fffdf4', '#eddab2', 0.14);
+      P.felt(0.38);
+      // Ornate gold & vintage sepia double inner playing-card frame
+      P.layer((g) => {
+        g.strokeStyle = '#d49d39';
+        g.lineWidth = hero ? 0.055 : 0.042;
+        g.beginPath(); g.roundRect(x0 + 0.14, y0 + 0.14, bw - 0.28, bh - 0.28, 0.11); g.stroke();
+        g.strokeStyle = hero ? '#c62838' : '#8d6833';
+        g.lineWidth = 0.022;
+        g.beginPath(); g.roundRect(x0 + 0.21, y0 + 0.21, bw - 0.42, bh - 0.42, 0.08); g.stroke();
+        // Tiny ornamental gold corner diamonds
+        g.fillStyle = '#d49d39';
+        for (const [cx, cy] of [[x0 + 0.21, y0 + 0.21], [x0 + bw - 0.21, y0 + 0.21], [x0 + 0.21, y0 + bh - 0.21], [x0 + bw - 0.21, y0 + bh - 0.21]]) {
+          g.beginPath(); g.arc(cx, cy, 0.038, 0, Math.PI * 2); g.fill();
+        }
+      }, '#d49d39', { lip: 0.26 });
+
+      // Crisp suit indices, royal crown, and centerpiece art (upright flipped-Y space)
+      P.layer((g) => {
+        g.save();
+        g.translate(0, y0 + bh * 0.5);
+        g.scale(1, -1);
+        const hw = bw / 2, hh = bh / 2;
+
+        // Classic playing-card corner indices — placed on top-left & top-right so every fanned card's rank & suit stays visible!
+        const corners = hero ? [[-1, -1], [1, 1]] : [[-1, -1], [1, -1]];
+        for (const [cxDir, cyDir] of corners) {
+          g.save();
+          g.translate(cxDir * (hw - 0.36), cyDir * (hh - 0.42));
+          if (cyDir > 0) g.rotate(Math.PI);
+          g.fillStyle = color;
+          g.font = `800 ${hero ? '0.30' : '0.32'}px Georgia, "Times New Roman", serif`;
+          g.textAlign = 'center'; g.textBaseline = 'middle';
+          g.fillText(rank, 0, 0);
+          drawSuit(g, suit, 0, 0.32, 0.13, color);
+          g.restore();
+        }
+
+        if (hero) {
+          // Center royal hero card: gilded crown + crisp breathing 「生日 / 快乐」 + crimson heart!
+          drawCrown(g, 0, -hh + 0.46, 0.33);
+
+          // Delicate golden ornamental divider lines framing 「生日快乐」 with generous breathing room
+          g.strokeStyle = '#d49d39'; g.lineWidth = 0.024;
+          g.beginPath(); g.moveTo(-0.78, -0.72); g.lineTo(0.78, -0.72); g.stroke();
+          g.beginPath(); g.moveTo(-0.78, 0.78); g.lineTo(0.78, 0.78); g.stroke();
+
+          g.font = '800 0.56px "Yuanti SC", "STYuanti-SC-Bold", "Hiragino Maru Gothic ProN", "YouYuan", "PingFang SC", sans-serif';
+          g.textAlign = 'center'; g.textBaseline = 'middle';
+          // Warm gold embossed drop shadow
+          g.fillStyle = 'rgba(216, 160, 52, 0.42)';
+          g.fillText('生日', 0.025, -0.29);
+          g.fillText('快乐', 0.025, 0.37);
+          // Crisp cream halo + rich royal crimson ink
+          g.lineWidth = 0.036; g.strokeStyle = '#fff9eb';
+          g.strokeText('生日', 0, -0.32);
+          g.strokeText('快乐', 0, 0.34);
+          g.fillStyle = '#b11e30';
+          g.fillText('生日', 0, -0.32);
+          g.fillText('快乐', 0, 0.34);
+
+          // Bottom crimson heart flanked by tiny golden pearls
+          drawSuit(g, 'heart', 0, hh - 0.42, 0.22, '#c82636');
+          g.fillStyle = '#e5ae3a';
+          for (const sx of [-0.44, 0.44]) {
+            g.beginPath(); g.arc(sx, hh - 0.42, 0.05, 0, Math.PI * 2); g.fill();
+          }
+        } else {
+          // Flanking royal playing cards: crown + bold central suit pip (just like Alice reference!)
+          drawCrown(g, 0, -0.46, 0.28);
+          drawSuit(g, suit, 0, 0.28, 0.46, color);
+          // Subtle inner gold sparkle on center pip
+          g.fillStyle = '#f8e090';
+          g.beginPath(); g.arc(0, 0.24, 0.08, 0, Math.PI * 2); g.fill();
+        }
+        g.restore();
+      }, color, { lip: 0.3 });
+
+      P.innerShade('#7d5d2d', { alpha: 0.22, blurPx: 4 });
+    },
+    paper: H.paper, thickness: 0.08, edgeWidth: 0.042, pxPerUnit: hero ? 104 : 78, seed,
+  });
+}
+
+// Assemble the 5-card royal fan (hinges up & fans out smoothly when revealed!)
+const fanCardSpecs = [
+  { w: 1.72, h: 2.38, rank: 'A', suit: 'club', color: '#243038', x: -1.78, y: -0.06, z: -0.18, rot: 0.46, seed: 311 },
+  { w: 1.82, h: 2.52, rank: 'K', suit: 'spade', color: '#243038', x: -0.96, y: 0.04, z: -0.09, rot: 0.23, seed: 312 },
+  { w: 1.82, h: 2.52, rank: 'Q', suit: 'diamond', color: '#c82636', x: 0.96, y: 0.04, z: -0.09, rot: -0.23, seed: 313 },
+  { w: 1.72, h: 2.38, rank: 'J', suit: 'heart', color: '#c82636', x: 1.78, y: -0.06, z: -0.18, rot: -0.46, seed: 314 },
+  { w: 2.26, h: 2.98, rank: '♥', suit: 'heart', color: '#c82636', x: 0, y: 0.08, z: 0.05, rot: 0, hero: true, seed: 315 },
+];
+const birthdayFanCards = [];
+for (const spec of fanCardSpecs) {
+  const pivot = new T.Group();
+  pivot.position.set(0, 0.04, spec.z);
+  const mesh = makePlayingCard(spec);
+  pivot.add(mesh);
+  birthdayHinge.add(pivot);
+  birthdayFanCards.push({ pivot, targetX: spec.x, targetY: spec.y, targetRot: spec.rot });
+}
+
+// 3D Layered Papercraft Spiral Roses & Emerald Notched Leaves framing the card fan base (just like Panel 1!)
+const roseClusterPiece = P2.drawnPiece((g) => {
+  const ink = (lw = 0.03) => { g.strokeStyle = '#2a180d'; g.lineWidth = lw; g.lineJoin = 'round'; };
+  // Dark emerald notched paper leaves behind the roses
+  for (const [lx, ly, rot, col] of [[-0.58, 0.52, 0.62, '#1f6440'], [0.56, 0.48, -0.58, '#2d7a4c'], [0.05, 0.78, 0.08, '#1a5235']]) {
     g.save(); g.translate(lx, ly); g.rotate(rot);
-    g.fillStyle = col; g.beginPath(); g.ellipse(0, 0, 0.36, 0.17, 0, 0, Math.PI * 2); g.fill(); ink(0.025); g.stroke();
+    g.fillStyle = col;
+    g.beginPath(); g.ellipse(0, 0, 0.46, 0.21, 0, 0, Math.PI * 2); g.fill();
+    ink(0.026); g.stroke();
+    g.strokeStyle = '#8ac49a'; g.lineWidth = 0.018;
+    g.beginPath(); g.moveTo(-0.32, 0); g.lineTo(0.32, 0); g.stroke();
     g.restore();
   }
-  // Adorable mini red spotted woodcut mushroom
-  g.fillStyle = '#f4e0b8'; D.rect(g, -0.17, 0.02, 0.34, 0.58, 0.06); ink(0.028); g.strokeRect(-0.17, 0.02, 0.34, 0.58);
-  g.fillStyle = '#d93832'; g.beginPath(); g.arc(0, 0.56, 0.48, 0, Math.PI); g.closePath(); g.fill(); ink(0.03); g.stroke();
-  g.fillStyle = '#fff8e8';
-  D.ell(g, -0.2, 0.78, 0.09, 0.07); D.ell(g, 0.18, 0.82, 0.08, 0.065); D.ell(g, 0, 0.94, 0.07, 0.055);
-  // Perched golden 5-point star right beside the mushroom cap
-  g.fillStyle = '#ffd04f';
-  g.beginPath();
-  for (let k = 0; k < 10; k++) {
-    const a = (k / 10) * Math.PI * 2 + Math.PI / 2, r = k % 2 === 0 ? 0.25 : 0.11;
-    if (k === 0) g.moveTo(0.36 + Math.cos(a) * r, 0.88 + Math.sin(a) * r);
-    else g.lineTo(0.36 + Math.cos(a) * r, 0.88 + Math.sin(a) * r);
-  }
-  g.closePath(); g.fill(); ink(0.024); g.stroke();
-}, { w: 1.55, h: 1.4, res: 76, name: 'banner-mush-star' });
-const cornerDecoMat = H.printed(cornerDecoPiece[0], cornerDecoPiece[1], { res: 1.0 });
+  // Helper for scalloped spiral papercraft rose (crimson or champagne-cream!)
+  const drawRose = (cx, cy, rad, outerCol, midCol, innerCol, rimCol) => {
+    g.save(); g.translate(cx, cy);
+    // Scalloped 6-petal base
+    g.fillStyle = outerCol;
+    g.beginPath();
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2;
+      g.arc(Math.cos(a) * rad * 0.42, Math.sin(a) * rad * 0.42, rad * 0.56, 0, Math.PI * 2);
+    }
+    g.fill();
+    // Crisp cream paper edge on outer petals
+    g.strokeStyle = rimCol; g.lineWidth = 0.032;
+    g.beginPath(); g.arc(0, 0, rad * 0.88, 0, Math.PI * 2); g.stroke();
+    // Mid petal swirl
+    g.fillStyle = midCol;
+    g.beginPath(); g.arc(0, 0, rad * 0.62, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = rimCol; g.lineWidth = 0.028; g.stroke();
+    // Inner golden-cream spiral bud
+    g.fillStyle = innerCol;
+    g.beginPath(); g.arc(0, 0, rad * 0.34, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = rimCol; g.lineWidth = 0.026;
+    g.beginPath(); g.arc(0, 0, rad * 0.22, 0.2, Math.PI * 1.85); g.stroke();
+    g.restore();
+  };
+  // Cream champagne rose tucked slightly above
+  drawRose(0.28, 0.90, 0.36, '#ead8b4', '#f8ecd2', '#e0c088', '#fffaf0');
+  // Hero velvety crimson Alice rose in front!
+  drawRose(-0.14, 0.56, 0.46, '#b81f2c', '#dc343f', '#f16958', '#fae7c8');
+}, { w: 2.55, h: 1.95, res: 80, name: 'alice-rose-cluster' });
+const roseClusterMat = H.printed(roseClusterPiece[0], roseClusterPiece[1], { res: 1.0 });
 for (const side of [-1, 1]) {
-  const deco = makeCard(cornerDecoPiece[0], { materials: cornerDecoMat, paper: H.paper, thickness: 0.06, edgeWidth: 0.035, seed: 305 + side });
-  deco.position.set(side * 3.18, 0.14, 0.34);
-  deco.scale.set(side * 0.92, 0.92, 1);
-  birthdayHinge.add(deco);
+  const roses = makeCard(roseClusterPiece[0], { materials: roseClusterMat, paper: H.paper, thickness: 0.065, edgeWidth: 0.038, seed: 320 + side });
+  roses.position.set(side * 2.05, -0.02, 0.22);
+  roses.scale.set(side * 0.88, 0.88, 1);
+  birthdayHinge.add(roses);
 }
 
 // ---- 10. Paper Life: Snowflakes + Golden Wonderland Sparkles ------------------------------------------------------
@@ -1664,14 +1805,20 @@ H.setCameraController((t, dt, ctx) => {
     }
   }
   for (let i=1;i<cakePedestalAct.length;i++) cakePedestalAct[i].group.visible=s>=34.9;
-  // Pop-up layered papercraft "蘑菇，生日快乐" banner hinges upright from the snow plaza with an elastic bounce!
+  // Pop-up fanned vintage playing cards「生日快乐」hinge upright & fan out smoothly like an Alice card hand!
   const bu = smootherstep(42.8, 44.3, s);
+  const fanU = smootherstep(43.1, 44.7, s);
   birthdayPopup.visible = s >= 42.8;
   if (birthdayPopup.visible) {
     const bounce = Math.sin(bu * Math.PI) * 0.14 * (1 - bu * 0.45);
     birthdayHinge.rotation.x = -Math.PI / 2 * (1 - bu) - 0.16 * bu + bounce;
-    const sc = 0.64 + 0.24 * bu;
+    const sc = 0.56 + 0.20 * bu;
     birthdayPopup.scale.setScalar(sc);
+    for (const fc of birthdayFanCards) {
+      fc.pivot.position.x = fc.targetX * fanU;
+      fc.pivot.position.y = 0.04 + fc.targetY * fanU;
+      fc.pivot.rotation.z = fc.targetRot * fanU;
+    }
   }
   cakeHeartNode.visible = s >= 29.1;
   for (const { pivot, idx } of petalPivots) {
