@@ -804,199 +804,256 @@ const FOX_MAT = H.printed(foxPiece[0], foxPiece[1], { res: 1.0 });
 const RABBIT_MAT = H.printed(rabbitPiece[0], rabbitPiece[1], { res: 1.0 });
 const STUMP_MAT = H.printed(stumpPiece[0], stumpPiece[1], { res: 0.95 });
 
-// ---- 6. HER EXACT PISTACHIO FLOWER CAKE ON AN ORNATE PEDESTAL WITH 8 BLOOMING GREEN PETALS! -----------------------
+// ---- 6. HER EXACT 8-LOBE VELVETY PISTACHIO FLOWER CAKE WITH BRAIDED CREAM WREATH & WALKABLE ARCH! ----------------
+const T = H.THREE;
 const cakePedestalAct = [];
 const cakeHeartAct = [];
 const cakePetalAct = [];
 const cakeCrownAct = [];
-const petalPivots = []; // 8 animated blooming pistachio-green flower petals!
+const petalPivots = []; // 8 plump velvety pistachio mousse lobes that bloom open!
 
-// 6a) Ornate Festive Pedestal Base (底座: cream/gold/berry scalloped cake stand!)
+// Procedural sprayed cocoa-butter velvet pistachio mousse textures (color-matched to her cake photo!)
+function makeVelvetTexture(isTop = false) {
+  const c = document.createElement('canvas');
+  c.width = 256; c.height = 256;
+  const g = c.getContext('2d');
+  if (isTop) {
+    const gr = g.createRadialGradient(128, 128, 10, 128, 128, 128);
+    gr.addColorStop(0, '#c6e39b');
+    gr.addColorStop(0.55, '#b1d87e');
+    gr.addColorStop(1, '#8fb95a');
+    g.fillStyle = gr;
+    g.fillRect(0, 0, 256, 256);
+    // Soft 8-petal dimpled star creases in the center dome (exact photo detail!)
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2 + Math.PI / 8;
+      g.strokeStyle = 'rgba(104, 146, 56, 0.38)';
+      g.lineWidth = 8;
+      g.lineCap = 'round';
+      g.beginPath(); g.moveTo(128, 128); g.lineTo(128 + Math.cos(a) * 116, 128 + Math.sin(a) * 116); g.stroke();
+      g.strokeStyle = 'rgba(218, 240, 178, 0.25)';
+      g.lineWidth = 3;
+      g.beginPath(); g.moveTo(128, 128); g.lineTo(128 + Math.cos(a + 0.08) * 110, 128 + Math.sin(a + 0.08) * 110); g.stroke();
+    }
+  } else {
+    const gr = g.createLinearGradient(0, 0, 0, 256);
+    gr.addColorStop(0, '#cae6a0');
+    gr.addColorStop(0.38, '#b0d87d');
+    gr.addColorStop(0.75, '#95c15f');
+    gr.addColorStop(1, '#79a446');
+    g.fillStyle = gr;
+    g.fillRect(0, 0, 256, 256);
+  }
+  // Fine powdery velvety mousse micro-flock grain
+  let s = isTop ? 913 : 427;
+  const r = () => ((s = Math.imul(s, 1664525) + 1013904223 >>> 0) / 4294967296);
+  for (let i = 0; i < 18000; i++) {
+    g.fillStyle = r() > 0.5 ? 'rgba(244, 255, 224, 0.14)' : 'rgba(84, 122, 42, 0.12)';
+    g.fillRect(r() * 256, r() * 256, 1.5, 1.5);
+  }
+  const tex = new T.CanvasTexture(c);
+  tex.colorSpace = T.SRGBColorSpace;
+  return tex;
+}
+const pistachioLobeMat = new T.MeshStandardMaterial({
+  map: makeVelvetTexture(false),
+  roughness: 0.96,
+  metalness: 0.0,
+});
+const pistachioTopMat = new T.MeshStandardMaterial({
+  map: makeVelvetTexture(true),
+  roughness: 0.96,
+  metalness: 0.0,
+});
+
+// 6a) Chic Pearl-Ivory & Brushed-Gold Patisserie Cake Stand / Board (wide enough for all 8 plump pistachio lobes!)
 const paintPedestalWall = (P) => {
   const { box } = P, { x0, y0, w, h } = box;
-  P.gradient('#fff9ec', '#ead4ab', 0.14); P.felt(0.32);
-  // Festive berry & gold ribbon band around the pedestal base
-  P.layer((g) => { g.fillStyle = C.berryHi; g.fillRect(x0 - 0.1, y0 + h * 0.12, w + 0.2, h * 0.26); }, C.berryHi, { lip: 0.4 });
+  P.gradient('#fffdf7', '#efe4ce', 0.12); P.felt(0.28);
+  P.layer((g) => { g.fillStyle = '#e7c978'; g.fillRect(x0 - 0.1, y0 + h * 0.14, w + 0.2, h * 0.16); }, '#e7c978', { lip: 0.35 });
   P.layer((g) => {
-    g.fillStyle = C.goldHi;
-    const n = Math.max(4, Math.round(w * 2.2));
-    for (let i = 0; i < n; i++) { g.beginPath(); g.arc(x0 + ((i + 0.5) / n) * w, y0 + h * 0.25, h * 0.065, 0, Math.PI * 2); g.fill(); }
-  }, C.goldHi, { lip: 0.35 });
-  // Scalloped gold & pistachio trim along the upper pedestal rim
-  P.layer((g) => {
-    g.fillStyle = C.gold;
-    g.fillRect(x0 - 0.1, y0 + h * 0.78, w + 0.2, h * 0.16);
-  }, C.gold, { lip: 0.5 });
-  P.innerShade(C.ink, { alpha: 0.2, blurPx: 4 });
+    g.fillStyle = '#f5dc8f';
+    g.fillRect(x0 - 0.1, y0 + h * 0.8, w + 0.2, h * 0.14);
+  }, '#f5dc8f', { lip: 0.45 });
+  P.innerShade('#8b7756', { alpha: 0.16, blurPx: 4 });
 };
 const paintPedestalTop = (P) => {
   const { box } = P, cx = box.x0 + box.w * 0.5, cy = box.y0 + box.h * 0.5, r = Math.min(box.w, box.h) * 0.48;
-  P.gradient('#fffaf0', '#efe0c0', 0.1); P.felt(0.3);
-  P.layer((g) => { g.strokeStyle = C.gold; g.lineWidth = r * 0.1; g.beginPath(); g.arc(cx, cy, r * 0.84, 0, Math.PI * 2); g.stroke(); }, C.gold, { lip: 0.4 });
+  P.gradient('#fffefb', '#f5ebd8', 0.1); P.felt(0.25);
+  P.layer((g) => { g.strokeStyle = '#e4c26b'; g.lineWidth = r * 0.045; g.beginPath(); g.arc(cx, cy, r * 0.9, 0, Math.PI * 2); g.stroke(); }, '#e4c26b', { lip: 0.3 });
 };
-const pedestalNode = prismFold(ngon(10, 4.15), {
-  h: 1.55, roof: 'flat', center: true, paper: H.paper, seed: 11, print: { pxPerUnit: 40, effects: 1 },
+const pedestalNode = prismFold(ngon(12, 4.95), {
+  h: 1.55, roof: 'flat', center: true, paper: H.paper, seed: 11, print: { pxPerUnit: 38, effects: 1 },
   paints: { wall: paintPedestalWall, roof: paintPedestalTop },
 });
 cakePedestalAct.push(H.popup(null, null, { node: pedestalNode, height: 1.55, x: CLR_X, z: CAKE_Z, yaw: 0, scale: 1.36, level: true }));
 
-// 6b) Central Velvety Pistachio-Green Cake Heart rising on top of the pedestal!
+// 6b) Central Walkable Velvety Pistachio Chamber (pierced front & rear for the golden archway passage!)
 const paintPistachioWall = (P) => {
-  const { box } = P;
-  P.gradient(C.pistachioHi, C.pistachioDeep, 0.16); P.felt(0.45);
-  P.innerShade(C.ink, { alpha: 0.18, blurPx: 5 });
+  P.gradient('#bce08d', '#8fb95b', 0.14); P.felt(0.5);
+  P.innerShade('#608735', { alpha: 0.14, blurPx: 5 });
 };
 const paintPistachioHeartTop = (P) => {
   const { box } = P, cx = box.x0 + box.w * 0.5, cy = box.y0 + box.h * 0.5, r = Math.min(box.w, box.h) * 0.48;
-  P.gradient(C.pistachioRim, C.pistachio, 0.12); P.felt(0.48);
-  // Subtle 8-lobe dimpled star-flower creases in the center (just like her cake photo!)
+  P.gradient('#c6e39b', '#9bc669', 0.12); P.felt(0.5);
   P.layer((g) => {
-    g.strokeStyle = P2.shade(C.pistachioDeep, 0.08); g.lineWidth = r * 0.055;
+    g.strokeStyle = 'rgba(104, 146, 56, 0.35)'; g.lineWidth = r * 0.055;
     for (let i = 0; i < 8; i++) {
-      const a = (i / 8) * Math.PI * 2;
-      g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(a) * r * 0.85, cy + Math.sin(a) * r * 0.85); g.stroke();
+      const a = (i / 8) * Math.PI * 2 + Math.PI / 8;
+      g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(a) * r * 0.88, cy + Math.sin(a) * r * 0.88); g.stroke();
     }
-  }, C.pistachioDeep, { lip: 0.25 });
-  // Braided cream wreath ring base highlight
-  P.layer((g) => { g.strokeStyle = C.cream; g.lineWidth = r * 0.14; g.beginPath(); g.arc(cx, cy, r * 0.68, 0, Math.PI * 2); g.stroke(); }, C.cream, { lip: 0.45 });
+  }, '#89b355', { lip: 0.2 });
 };
-// Matching cut-outs on the front and rear walls form a real passage.
-const doorHalf = 3.45 * Math.sin(Math.PI / 8);
-const doorway = [[-1.13,.03], [1.13,.03]];
-for (let j=0; j<=24; j++) {
-  const a = Math.PI*j/24;
-  doorway.push([1.13*Math.cos(a), 2.05 + 1.13*Math.sin(a)]);
+const doorHalf = 3.25 * Math.sin(Math.PI / 8);
+const doorway = [[-1.06, 0.03], [1.06, 0.03]];
+for (let j = 0; j <= 24; j++) {
+  const a = Math.PI * j / 24;
+  doorway.push([1.06 * Math.cos(a), 1.66 + 1.06 * Math.sin(a)]);
 }
-const hole = doorway.map(([x,y])=>[x+doorHalf,y]);
-const cakeHeartNode = prismFold(ngon(8, 3.45), {
-  h: 3.6, holes: {0:[hole],4:[hole]}, roof: 'flat', center: true, paper: H.paper, seed: 29, print: { pxPerUnit: 42, effects: 1 },
+const hole = doorway.map(([x, y]) => [x + doorHalf, y]);
+const cakeHeartNode = prismFold(ngon(8, 3.25), {
+  h: 2.95, holes: { 0: [hole], 4: [hole] }, roof: 'flat', center: true, paper: H.paper, seed: 29, print: { pxPerUnit: 40, effects: 1 },
   paints: { wall: paintPistachioWall, roof: paintPistachioHeartTop },
 });
-cakeHeartAct.push(H.popup(null, null, { node: cakeHeartNode, height: 3.6, x: 0, z: 0, parent: pedestalNode.userData.top, level: true }));
+// Softly rounded 8-creased velvety pistachio dome crowning the center (blends seamlessly into the 8 plump lobes!)
+const topDome = new T.Mesh(new T.SphereGeometry(3.48, 32, 16, 0, Math.PI * 2, 0, Math.PI * 0.44), pistachioTopMat);
+topDome.scale.set(1, 0.25, 1);
+topDome.position.set(0, -0.32, 0);
+cakeHeartNode.userData.top.add(topDome);
+cakeHeartAct.push(H.popup(null, null, { node: cakeHeartNode, height: 2.95, x: 0, z: 0, parent: pedestalNode.userData.top, level: true }));
 
-// 6c) 8 Lush Plump Velvety Pistachio-Green Flower Petals hinged around the cake — they BLOOM OUTWARD one by one!
-const greenPetalPts = (() => {
-  const pts = [[-0.92, 0], [0.92, 0]];
-  for (let i = 0; i <= 16; i++) {
-    const a = (i / 16) * Math.PI;
-    pts.push([Math.cos(a) * 1.62, 0.56 + Math.sin(a) * 1.82]);
-  }
-  return pts;
-})();
-const paintGreenPetal = (P) => {
-  const { box } = P, cx = 0, cy = box.y0 + box.h * 0.56;
-  P.gradient('#d4f0a4', '#86b854', 0.18); P.felt(0.48);
-  P.layer((g) => {
-    const gr = g.createRadialGradient(cx, cy + 0.18, 0.12, cx, cy, 1.42);
-    gr.addColorStop(0, '#e8f9cc');
-    gr.addColorStop(0.55, C.pistachioHi);
-    gr.addColorStop(1, C.pistachio);
-    g.fillStyle = gr;
-    g.beginPath(); g.ellipse(cx, cy, 1.28, 1.28, 0, 0, Math.PI * 2); g.fill();
-  }, C.pistachioHi, { rim: 0.4, lip: 0.6 });
-  P.layer((g) => {
-    g.fillStyle = C.goldHi;
-    g.beginPath(); g.arc(0, box.y0 + box.h * 0.2, 0.14, 0, Math.PI * 2); g.fill();
-  }, C.goldHi, { lip: 0.35 });
-  P.innerShade(C.pistachioDeep, { alpha: 0.28, blurPx: 5 });
-};
-const greenPetalMat = H.printed(greenPetalPts, paintGreenPetal, { res: 0.95 });
-
-// Mount all 8 plump green petals radially around the pedestal top, each with its own blooming hinge pivot!
+// 6c) 8 PLUMP, ROUND, VELVETY 3D PISTACHIO MOUSSE LOBES (8个圆润饱满的胖瓣!) arranged in a flower ring around the cake!
+// 4 plump lobes curve along the right flank and 4 along the left flank, keeping the front & rear golden archways 100% clear!
+const lobeAnglesDeg = [43, 14, -14, -43, -137, -166, 166, 137];
+const lobeGeo = new T.SphereGeometry(1, 28, 20);
 for (let i = 0; i < 8; i++) {
-  const a = [0,.71,2.43,Math.PI,3.85,5.57,3.48,5.94][i];
-  const holder = new H.THREE.Group();
-  holder.position.set(Math.cos(a) * 3.25, 0.04, Math.sin(a) * 3.25);
+  const a = (lobeAnglesDeg[i] * Math.PI) / 180;
+  const holder = new T.Group();
+  holder.position.set(Math.cos(a) * 3.55, 0.02, Math.sin(a) * 3.55);
   holder.rotation.y = -a + Math.PI / 2;
-  const bloomPivot = new H.THREE.Group();
-  const card = makeCard(greenPetalPts, { materials: greenPetalMat, paper: H.paper, thickness: 0.09, edgeWidth: 0.045, seed: 40 + i });
-  card.scale.set(1.02,1.57,1);
-  bloomPivot.add(card);
+  const bloomPivot = new T.Group();
+  const lobeMesh = new T.Mesh(lobeGeo, pistachioLobeMat);
+  // Plump, cushiony, slightly wider spherical pistachio mousse lobe flush with the velvety dome top
+  lobeMesh.scale.set(1.62, 1.5, 1.55);
+  lobeMesh.position.set(0, 1.46, 0.14);
+  lobeMesh.castShadow = true;
+  lobeMesh.receiveShadow = true;
+  bloomPivot.add(lobeMesh);
   holder.add(bloomPivot);
   pedestalNode.userData.top.add(holder);
   bloomPivot.scale.setScalar(0.001);
-  bloomPivot.rotation.x = -0.28;
   petalPivots.push({ pivot: bloomPivot, idx: i });
 }
 
-// 6d) Exact Crown Ornaments from her cake photo: Braided Cream Wreath + 3 Ivory 5-Petal Flowers + 3 Gold Stars + Gold Beads!
+// 6d) Exact Crown Ornaments from her photo: Braided Multi-Strand Cream Vine Wreath + 3 Ivory 5-Petal Flowers + 3 Gold Stars + Gold Pearls!
 const crownParent = cakeHeartNode.userData.top;
-const flowerPts = P2.fromDrawing((g) => {
-  for (let i = 0; i < 5; i++) {
-    const a = (i / 5) * Math.PI * 2 - Math.PI / 2;
-    D.ell(g, Math.cos(a) * 0.34, 0.58 + Math.sin(a) * 0.34, 0.26, 0.26);
+const crownOrnamentGroup = new T.Group();
+crownOrnamentGroup.position.set(0, 0.4, 0);
+crownOrnamentGroup.scale.setScalar(0.001);
+crownParent.add(crownOrnamentGroup);
+
+const creamStrandMats = [
+  new T.MeshStandardMaterial({ color: '#f7efd8', roughness: 0.72, metalness: 0.02 }),
+  new T.MeshStandardMaterial({ color: '#ede0be', roughness: 0.76, metalness: 0.02 }),
+  new T.MeshStandardMaterial({ color: '#e3d1a8', roughness: 0.78, metalness: 0.02 }),
+];
+const ivoryFlowerMat = new T.MeshStandardMaterial({ color: '#fff9e8', roughness: 0.62, metalness: 0.04 });
+const matteGoldMat = new T.MeshStandardMaterial({ color: '#f4c74e', roughness: 0.34, metalness: 0.48 });
+const pearlGoldMat = new T.MeshStandardMaterial({ color: '#ffd96b', roughness: 0.18, metalness: 0.78 });
+
+// 5 Interwoven braided cream-vine strands forming the organic twisted wreath resting flat on top of the cake!
+for (let s = 0; s < 5; s++) {
+  const pts = [];
+  const segs = 48;
+  const phase = (s / 5) * Math.PI * 2;
+  const baseR = 2.4 + (s - 2) * 0.09;
+  for (let k = 0; k < segs; k++) {
+    const a = (k / segs) * Math.PI * 2;
+    const waveR = Math.sin(a * 6 + phase) * 0.15 + Math.cos(a * 3 - phase) * 0.06;
+    const waveY = 0.08 + Math.cos(a * 6 + phase) * 0.068 + (s % 2) * 0.045;
+    pts.push(new T.Vector3(Math.cos(a) * (baseR + waveR), waveY, Math.sin(a) * (baseR + waveR)));
   }
-}, { w: 1.5, h: 1.4, res: 72, name: 'cake-flower' });
-const flowerMat = H.printed(flowerPts, (P) => {
-  P.gradient('#fffef8', '#efe0be', 0.12); P.felt(0.32);
-  P.layer((g) => { g.fillStyle = C.gold; g.beginPath(); g.arc(0, 0.58, 0.19, 0, Math.PI * 2); g.fill(); }, C.gold, { lip: 0.4 });
-  P.innerShade(C.ink, { alpha: 0.18, blurPx: 4 });
-}, { res: 0.9 });
-
-const starPts = (r) => {
-  const p = [];
-  for (let i = 0; i < 10; i++) {
-    const a = (i / 10) * Math.PI * 2 - Math.PI / 2, rad = i % 2 ? r * 0.46 : r;
-    p.push([Math.cos(a) * rad, r + Math.sin(a) * rad]);
-  }
-  return p;
-};
-const starMat = H.printed(starPts(0.58), (P) => {
-  P.gradient(C.goldHi, C.goldDeep, 0.2); P.felt(0.28);
-  P.glow((g) => { g.fillStyle = '#fff'; g.beginPath(); g.arc(0, P.box.y0 + P.box.h * 0.5, P.box.w * 0.28, 0, Math.PI * 2); g.fill(); });
-}, { res: 0.9 });
-
-const wreathPts = P2.shape.mound(P2.rng(4), { w: 1.32, h: 0.46, lobes: 5, depth: 0.22 });
-const wreathMat = H.printed(wreathPts, (P) => {
-  P.gradient('#fcf4e1', '#e4d0a6', 0.15); P.felt(0.35);
-  // Braided cream vine strands texture!
-  P.layer((g) => {
-    g.strokeStyle = '#c8ae7d'; g.lineWidth = 0.04;
-    g.beginPath(); g.moveTo(-0.55, 0.18); g.quadraticCurveTo(0, 0.36, 0.55, 0.18); g.stroke();
-  }, '#c8ae7d', { lip: 0.25 });
-  P.innerShade(C.ink, { alpha: 0.18, blurPx: 4 });
-}, { res: 0.85 });
-
-for (let i = 0; i < 14; i++) {
-  const a = (i / 14) * Math.PI * 2;
-  cakeCrownAct.push(H.popup(wreathPts, null, { materials: wreathMat, x: Math.cos(a) * 2.6, z: Math.sin(a) * 2.6, parent: crownParent, yaw: -a + Math.PI / 2 }));
+  const curve = new T.CatmullRomCurve3(pts, true);
+  const tube = new T.Mesh(new T.TubeGeometry(curve, 96, 0.082 + (s % 2) * 0.016, 8, true), creamStrandMats[s % creamStrandMats.length]);
+  crownOrnamentGroup.add(tube);
 }
-// 3 Ivory 5-petal flowers & 3 Golden Stars alternating around the braided wreath (exact photo layout!)
+
+// Helper for plump sculpted 3D ivory 5-petal flower with golden leaf center (exact photo ornament!)
+const flowerPetalGeo = new T.SphereGeometry(0.28, 14, 12);
+const flowerCenterGeo = new T.SphereGeometry(0.16, 12, 10);
+function makeIvoryFlower() {
+  const fg = new T.Group();
+  for (let p = 0; p < 5; p++) {
+    const pa = (p / 5) * Math.PI * 2;
+    const pm = new T.Mesh(flowerPetalGeo, ivoryFlowerMat);
+    pm.scale.set(1.05, 0.48, 0.94);
+    pm.position.set(Math.cos(pa) * 0.29, 0, Math.sin(pa) * 0.29);
+    pm.rotation.y = -pa;
+    fg.add(pm);
+  }
+  const center = new T.Mesh(flowerCenterGeo, pearlGoldMat);
+  center.scale.set(1, 0.58, 1);
+  center.position.y = 0.07;
+  fg.add(center);
+  return fg;
+}
+
+// Helper for plump beveled 3D matte-gold 5-point star (exact photo ornament!)
+const starShape = new T.Shape();
+for (let k = 0; k < 10; k++) {
+  const a = (k / 10) * Math.PI * 2 - Math.PI / 2;
+  const r = k % 2 === 0 ? 0.5 : 0.24;
+  if (k === 0) starShape.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+  else starShape.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+}
+starShape.closePath();
+const starGeo3D = new T.ExtrudeGeometry(starShape, { depth: 0.12, bevelEnabled: true, bevelThickness: 0.05, bevelSize: 0.04, bevelSegments: 2 });
+starGeo3D.center();
+starGeo3D.rotateX(-Math.PI / 2);
+
+// Place 3 Ivory Flowers, 3 Matte-Gold Stars & 6 Metallic Gold Pearls around the braided cream wreath (exact layout from her photo!)
+const pearlGeo3D = new T.SphereGeometry(0.16, 14, 12);
 for (let i = 0; i < 3; i++) {
-  const a = (i / 3) * Math.PI * 2 + 0.45;
-  cakeCrownAct.push(H.popup(flowerPts, null, { materials: flowerMat, x: Math.cos(a) * 2.22, z: Math.sin(a) * 2.22, parent: crownParent, scale: 0.9 }));
-  const sa = a + Math.PI / 3;
-  const sh = H.popup(starPts(0.58), null, { materials: starMat, x: Math.cos(sa) * 2.28, z: Math.sin(sa) * 2.28, parent: crownParent, scale: 0.92 });
-  H.glowing(sh.group);
-  cakeCrownAct.push(sh);
+  const fa = (i / 3) * Math.PI * 2 + 0.58;
+  const fl = makeIvoryFlower();
+  fl.position.set(Math.cos(fa) * 2.44, 0.29, Math.sin(fa) * 2.44);
+  fl.rotation.set(0.28 * Math.sin(fa), -fa, -0.28 * Math.cos(fa));
+  crownOrnamentGroup.add(fl);
+
+  const sa = fa + Math.PI / 3;
+  const st = new T.Mesh(starGeo3D, matteGoldMat);
+  st.position.set(Math.cos(sa) * 2.46, 0.28, Math.sin(sa) * 2.46);
+  st.rotation.set(0.26 * Math.sin(sa), sa * 0.7, -0.26 * Math.cos(sa));
+  crownOrnamentGroup.add(st);
+
+  for (const offset of [-Math.PI / 6, Math.PI / 6]) {
+    const pa = sa + offset;
+    const pearlMesh = new T.Mesh(pearlGeo3D, pearlGoldMat);
+    pearlMesh.position.set(Math.cos(pa) * 2.42, 0.23, Math.sin(pa) * 2.42);
+    crownOrnamentGroup.add(pearlMesh);
+  }
 }
-// Gilded arch and cream steps face the path, centered on the lid.
-const T = H.THREE;
-const gild = new T.MeshBasicMaterial({color:'#ffd35b'});
-const icing = new T.MeshBasicMaterial({color:'#fff4bf'});
-const pearl = new T.SphereGeometry(.095,10,7);
-for (let j=0;j<28;j++) {
-  const bead = new T.Mesh(pearl,gild);
-  const a = j*Math.PI/14;
-  bead.position.set(2.97*Math.cos(a),.14,2.97*Math.sin(a));
-  crownParent.add(bead);
-}
+
+// Gilded arch and cream steps face the path, centered cleanly in the front cleft between the 8 pistachio lobes!
+const gild = new T.MeshStandardMaterial({ color: '#f5cc58', roughness: 0.35, metalness: 0.35 });
+const icing = new T.MeshBasicMaterial({ color: '#fff8db' });
 const archCurve = new T.CatmullRomCurve3(doorway.slice(1).concat([doorway[0]])
-  .map(([x,y])=>new T.Vector3(x,y,3.28)));
-for(const [radius,material,z] of [[.17,gild,0],[.09,icing,.145]]) {
-  const trim = new T.Mesh(new T.TubeGeometry(archCurve,64,radius,8),material);
-  trim.position.z=z; cakeHeartNode.add(trim);
+  .map(([x, y]) => new T.Vector3(x, y, 3.12)));
+for (const [radius, material, z] of [[0.15, gild, 0], [0.08, icing, 0.13]]) {
+  const trim = new T.Mesh(new T.TubeGeometry(archCurve, 64, radius, 8), material);
+  trim.position.z = z;
+  cakeHeartNode.add(trim);
 }
 const stairs = new T.Group();
-stairs.position.set(CLR_X,0,CAKE_Z);
+stairs.position.set(CLR_X, 0, CAKE_Z);
 H.scene.add(stairs);
-for(let i=0;i<7;i++){
-  const height=.31*(i+1), depth=8.45-i*.48;
-  const step = new T.Mesh(new T.BoxGeometry(3.65-.1*i,height,.52),new T.MeshLambertMaterial({color:C.cream}));
-  step.position.set(0,height/2,depth);
-  const lip = new T.Mesh(new T.BoxGeometry(3.68-.1*i,.07,.56),gild);
-  lip.position.set(0,height,depth);
-  stairs.add(step,lip);
+for (let i = 0; i < 7; i++) {
+  const height = 0.31 * (i + 1), depth = 8.75 - i * 0.48;
+  const step = new T.Mesh(new T.BoxGeometry(3.45 - 0.09 * i, height, 0.52), new T.MeshLambertMaterial({ color: '#fffaf0' }));
+  step.position.set(0, height / 2, depth);
+  const lip = new T.Mesh(new T.BoxGeometry(3.48 - 0.09 * i, 0.065, 0.56), gild);
+  lip.position.set(0, height, depth);
+  stairs.add(step, lip);
 }
 const express = village(T,H.scene,CLR_X);
 
@@ -1390,16 +1447,20 @@ H.setCameraController((t, dt, ctx) => {
   });
   cakeHeartNode.visible = s >= 29.1;
   for (const { pivot, idx } of petalPivots) {
-    const startT = 29.4 + idx * 0.15;
-    const p = smootherstep(startT, startT + 1.15, s);
+    const startT = 29.2 + idx * 0.12;
+    const p = smootherstep(startT, startT + 1.0, s);
     if (p <= 0.001) {
       pivot.scale.setScalar(0.001);
     } else {
-      const spring = p + Math.sin(p * Math.PI) * 0.08;
-      pivot.scale.setScalar(Math.min(1.06, spring));
-      pivot.rotation.x = -0.18 + p * 0.49; // lush open green lotus-flower cake bloom!
+      const spring = p + Math.sin(p * Math.PI) * 0.09;
+      pivot.scale.setScalar(Math.min(1.04, spring));
+      pivot.rotation.x = -0.14 * (1 - p); // plump 8-lobe mousse cushions puff smoothly upright into a flower ring!
     }
   }
+  // Smoothly bloom the braided cream wreath, flowers, stars & gold pearls right on top of the velvet dome (no upright flip!)
+  const cp = smootherstep(30.15, 31.05, s);
+  crownOrnamentGroup.visible = cp > 0.001;
+  crownOrnamentGroup.scale.setScalar(cp <= 0.001 ? 0.001 : Math.min(1.04, cp + Math.sin(cp * Math.PI) * 0.06));
 
   // 4) Smoothly warm lighting & atmosphere from Cool Winter Forest -> Candlelit Cake World!
   const warm = smootherstep(24.0, 31.5, s);
