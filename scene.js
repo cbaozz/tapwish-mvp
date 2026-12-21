@@ -982,38 +982,39 @@ const paintPistachioHeartTop = (P) => {
     }
   }, '#89b355', { lip: 0.2 });
 };
-const doorHalf = 3.25 * Math.sin(Math.PI / 8);
-const doorway = [[-1.06, 0.03], [1.06, 0.03]];
+const cakeR = 2.65;
+const doorHalf = cakeR * Math.sin(Math.PI / 8);
+const doorW = 0.76;
+const doorway = [[-doorW, 0.03], [doorW, 0.03]];
 for (let j = 0; j <= 24; j++) {
   const a = Math.PI * j / 24;
-  doorway.push([1.06 * Math.cos(a), 1.66 + 1.06 * Math.sin(a)]);
+  doorway.push([doorW * Math.cos(a), 1.80 + doorW * Math.sin(a)]);
 }
 const hole = doorway.map(([x, y]) => [x + doorHalf, y]);
-const cakeHeartNode = prismFold(ngon(8, 3.25), {
-  h: 2.95, holes: { 0: [hole], 4: [hole] }, roof: 'flat', center: true, paper: H.paper, seed: 29, print: { pxPerUnit: 40, effects: 1 },
+const cakeHeartNode = prismFold(ngon(8, cakeR), {
+  h: 2.85, holes: { 0: [hole], 4: [hole] }, roof: 'flat', center: true, paper: H.paper, seed: 29, print: { pxPerUnit: 40, effects: 1 },
   paints: { wall: paintPistachioWall, roof: paintPistachioHeartTop },
 });
 // Softly rounded 8-creased velvety pistachio dome crowning the center (blends seamlessly into the 8 plump lobes!)
-const topDome = new T.Mesh(new T.SphereGeometry(3.48, 32, 16, 0, Math.PI * 2, 0, Math.PI * 0.44), pistachioTopMat);
-topDome.scale.set(1, 0.25, 1);
-topDome.position.set(0, -0.32, 0);
+const topDome = new T.Mesh(new T.SphereGeometry(3.26, 32, 16, 0, Math.PI * 2, 0, Math.PI * 0.44), pistachioTopMat);
+topDome.scale.set(1, 0.26, 1);
+topDome.position.set(0, -0.36, 0);
 cakeHeartNode.userData.top.add(topDome);
-cakeHeartAct.push(H.popup(null, null, { node: cakeHeartNode, height: 2.95, x: 0, z: 0, parent: pedestalNode.userData.top, level: true }));
+cakeHeartAct.push(H.popup(null, null, { node: cakeHeartNode, height: 2.85, x: 0, z: 0, parent: pedestalNode.userData.top, level: true }));
 
-// 6c) 8 PLUMP, ROUND, VELVETY 3D PISTACHIO MOUSSE LOBES (8个圆润饱满的胖瓣!) arranged in a flower ring around the cake!
-// 4 plump lobes curve along the right flank and 4 along the left flank, keeping the front & rear golden archways 100% clear!
-const lobeAnglesDeg = [43, 14, -14, -43, -137, -166, 166, 137];
+// 6c) 8 PLUMP, ROUND, VELVETY 3D PISTACHIO MOUSSE LOBES (8个圆润饱满的胖瓣!) hugging closely around the petite gilded arch!
+const lobeAnglesDeg = [51, 18, -18, -51, -129, -162, 162, 129];
 const lobeGeo = new T.SphereGeometry(1, 28, 20);
 for (let i = 0; i < 8; i++) {
   const a = (lobeAnglesDeg[i] * Math.PI) / 180;
   const holder = new T.Group();
-  holder.position.set(Math.cos(a) * 3.55, 0.02, Math.sin(a) * 3.55);
+  holder.position.set(Math.cos(a) * 3.36, 0.02, Math.sin(a) * 3.36);
   holder.rotation.y = -a + Math.PI / 2;
   const bloomPivot = new T.Group();
   const lobeMesh = new T.Mesh(lobeGeo, pistachioLobeMat);
-  // Plump, cushiony, slightly wider spherical pistachio mousse lobe flush with the velvety dome top
-  lobeMesh.scale.set(1.62, 1.5, 1.55);
-  lobeMesh.position.set(0, 1.46, 0.14);
+  // Plump, cushiony, spherical pistachio mousse lobe flush with the velvety dome top
+  lobeMesh.scale.set(1.64, 1.48, 1.56);
+  lobeMesh.position.set(0, 1.44, 0.14);
   lobeMesh.castShadow = true;
   lobeMesh.receiveShadow = true;
   bloomPivot.add(lobeMesh);
@@ -1112,12 +1113,12 @@ for (let i = 0; i < 3; i++) {
   }
 }
 
-// Gilded arch and cream steps face the path, centered cleanly in the front cleft between the 8 pistachio lobes!
-const gild = new T.MeshStandardMaterial({ color: '#f5cc58', roughness: 0.35, metalness: 0.35 });
-const icing = new T.MeshBasicMaterial({ color: '#fff8db' });
+// Gilded arch and cream steps face the path, centered cleanly in the petite front cleft between the 8 pistachio lobes!
+const gild = new T.MeshLambertMaterial({ color: '#e4b74c' });
+const icing = new T.MeshLambertMaterial({ color: '#f7efda' });
 const archCurve = new T.CatmullRomCurve3(doorway.slice(1).concat([doorway[0]])
-  .map(([x, y]) => new T.Vector3(x, y, 3.12)));
-for (const [radius, material, z] of [[0.15, gild, 0], [0.08, icing, 0.13]]) {
+  .map(([x, y]) => new T.Vector3(x, y, 2.52)));
+for (const [radius, material, z] of [[0.12, gild, 0], [0.065, icing, 0.11]]) {
   const trim = new T.Mesh(new T.TubeGeometry(archCurve, 64, radius, 8), material);
   trim.position.z = z;
   cakeHeartNode.add(trim);
@@ -1126,10 +1127,10 @@ const stairs = new T.Group();
 stairs.position.set(CLR_X, 0, CAKE_Z);
 H.scene.add(stairs);
 for (let i = 0; i < 7; i++) {
-  const height = 0.31 * (i + 1), depth = 8.75 - i * 0.48;
-  const step = new T.Mesh(new T.BoxGeometry(3.45 - 0.09 * i, height, 0.52), new T.MeshLambertMaterial({ color: '#fffaf0' }));
+  const height = 0.31 * (i + 1), depth = 8.45 - i * 0.46;
+  const step = new T.Mesh(new T.BoxGeometry(2.45 - 0.08 * i, height, 0.5), new T.MeshLambertMaterial({ color: '#f5eedc' }));
   step.position.set(0, height / 2, depth);
-  const lip = new T.Mesh(new T.BoxGeometry(3.48 - 0.09 * i, 0.065, 0.56), gild);
+  const lip = new T.Mesh(new T.BoxGeometry(2.48 - 0.08 * i, 0.06, 0.54), gild);
   lip.position.set(0, height, depth);
   stairs.add(step, lip);
 }
